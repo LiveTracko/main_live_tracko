@@ -116,7 +116,8 @@ class _TransactionScreenState extends State<TransactionScreen> {
               ),
               onChanged: (value) {
                 searchValue.value = value;
-                setState(() => _transactionFuture = getTransaction());
+                _transactionFuture = getTransaction();
+                setState(() {});
               },
             ),
           ),
