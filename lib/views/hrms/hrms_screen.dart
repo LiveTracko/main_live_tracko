@@ -22,6 +22,10 @@ class _HrMsScreenState extends State<HrMsScreen> {
         title: const Text('HRMS',
             style: TextStyle(color: Colors.white, fontSize: 20)),
         leading: AppUtils.backButton(),
+        shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(
+          bottom: Radius.circular(20),
+        )),
       ),
       body: Stack(
         children: [
@@ -62,24 +66,24 @@ class _HrMsScreenState extends State<HrMsScreen> {
                       Get.to(() => SalarySlipScreen());
                     },
                     child: Card(
-                      elevation: 5,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Image.asset(
-                            'assets/pdf.png',
-                            height: 60,
-                            fit: BoxFit.contain, // Not fill
-                          ),
-                          const SizedBox(height: 10),
-                          const Text(
-                            'Salary Slip',
-                            style: TextStyle(color: Colors.black, fontSize: 16),
-                          ),
-                        ],
-                      )
-                    ),
+                        elevation: 5,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Image.asset(
+                              'assets/pdf.png',
+                              height: 60,
+                              fit: BoxFit.contain, // Not fill
+                            ),
+                            const SizedBox(height: 10),
+                            const Text(
+                              'Salary Slip',
+                              style:
+                                  TextStyle(color: Colors.black, fontSize: 16),
+                            ),
+                          ],
+                        )),
                   ),
                 ],
               )

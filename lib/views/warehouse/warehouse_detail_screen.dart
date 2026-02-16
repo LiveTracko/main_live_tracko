@@ -18,6 +18,10 @@ class WarehouseDetailScreen extends StatelessWidget {
           title: Text(warehouse["warehouse_name"],
               style: TextStyle(color: Colors.white, fontSize: 20)),
           leading: AppUtils.backButton(),
+          shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.vertical(
+            bottom: Radius.circular(20),
+          )),
         ),
         body: DefaultTabController(
           length: 2,

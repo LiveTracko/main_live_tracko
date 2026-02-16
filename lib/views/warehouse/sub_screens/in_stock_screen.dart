@@ -158,7 +158,7 @@ class _StoreInfoScreenState extends State<StoreInfoScreen> {
                     Obx(
                       () => Expanded(
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          padding: const EdgeInsets.symmetric(horizontal: 5),
                           decoration: BoxDecoration(
                               color: Colors.grey.shade200,
                               borderRadius: BorderRadius.circular(10)),

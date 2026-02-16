@@ -56,6 +56,10 @@ class _SalarySlipScreenState extends State<SalarySlipScreen> {
         title: const Text('Salary Slip',
             style: TextStyle(color: Colors.white, fontSize: 20)),
         leading: AppUtils.backButton(),
+        shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(
+          bottom: Radius.circular(20),
+        )),
       ),
       body: Stack(
         children: [

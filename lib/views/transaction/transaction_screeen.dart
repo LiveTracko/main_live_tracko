@@ -3,13 +3,14 @@ import 'dart:io';
 import 'package:cws_app/main.dart';
 import 'package:cws_app/network/api_client.dart';
 import 'package:cws_app/util/app_storage.dart';
-import 'package:cws_app/util/pdf_viewe.dart';
+import 'package:cws_app/util/pdf_viewer.dart';
 import 'package:cws_app/widgets/no_content_widget.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get/get.dart';
+// ignore: depend_on_referenced_packages
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -89,6 +90,10 @@ class _TransactionScreenState extends State<TransactionScreen> {
           style: TextStyle(color: Colors.white, fontSize: 20),
         ),
         leading: AppUtils.backButton(),
+        shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(
+          bottom: Radius.circular(20),
+        )),
       ),
       body: Column(
         children: [
@@ -228,7 +233,7 @@ class _TransactionScreenState extends State<TransactionScreen> {
                                     text: "Print",
                                     onTap: () => Get.to(() => PDFViewerFromUrl(
                                         url:
-                                            'https://livetracko.com/cosmic/Orders/invoice/${base64Encode(utf8.encode(order['order_id']))}'))
+                                            'https://livetracko.com/cosmic/Invoice/invoice/${base64Encode(utf8.encode(order['id']))}'))
 
                                     // ReceiptScreen(
                                     //     orderId: order['order_id'])),
@@ -373,27 +378,35 @@ class _TransactionScreenState extends State<TransactionScreen> {
 
   Future<void> downloadPdfFromUrl(String orderId) async {
     try {
+      // Encode orderId
       final encodedOrderId = base64Encode(utf8.encode(orderId));
       final url =
-          'https://livetracko.com/cosmic/Orders/invoice/$encodedOrderId';
+          'https://livetracko.com/cosmic/Invoice/invoice/$encodedOrderId';
 
-      // Request storage permission
-      if (Platform.isAndroid &&
-          await Permission.manageExternalStorage.isDenied) {
-        final status = await Permission.manageExternalStorage.request();
-        if (!status.isGranted) {
-          print("Permission denied");
-          return;
-        }
+      // App-specific external storage
+      final dir = Directory('/storage/emulated/0/Download');
+      if (!dir.existsSync()) {
+        dir.createSync(recursive: true);
       }
 
-      final downloadPath = '/storage/emulated/0/Download/${orderId}';
+      final filePath = '${dir.path}/invoice_$orderId.pdf';
+      // Download PDF as bytes
+      final response = await Dio().get<List<int>>(
+        url,
+        options: Options(
+          responseType: ResponseType.bytes, // important
+          followRedirects: true,
+          validateStatus: (status) => status! < 500,
+        ),
+      );
+      final file = File(filePath);
+      await file.writeAsBytes(response.data!);
 
-      final filePath = '$downloadPath/invoice_$orderId.pdf';
+      // Download PDF
+      //await Dio().download(url, filePath);
 
-      await Dio().download(url, filePath);
       await requestNotificationPermission();
-      await showDownloadNotification(filePath.toString());
+      await showDownloadNotification(orderId, file.path);
 
       print('PDF downloaded to $filePath');
     } catch (e) {
@@ -410,7 +423,10 @@ class _TransactionScreenState extends State<TransactionScreen> {
 
   final platform = MethodChannel('com.cws.cws_app/download_channel');
 
-  Future<void> showDownloadNotification(String fileName) async {
+  Future<void> showDownloadNotification(
+    String orderId,
+    final filePath,
+  ) async {
     const AndroidNotificationDetails androidDetails =
         AndroidNotificationDetails(
       'com.cws.cws_app', // channel ID
@@ -423,11 +439,8 @@ class _TransactionScreenState extends State<TransactionScreen> {
     const NotificationDetails notificationDetails =
         NotificationDetails(android: androidDetails);
 
-    await flutterLocalNotificationsPlugin.show(
-      0,
-      'Download Complete',
-      '$fileName has been downloaded.',
-      notificationDetails,
-    );
+    await flutterLocalNotificationsPlugin.show(0, 'Download Completed',
+        'Invoice $orderId downloaded. Tap to open.', notificationDetails,
+        payload: filePath);
   }
 }

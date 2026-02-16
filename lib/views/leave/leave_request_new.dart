@@ -209,22 +209,39 @@ class _CustomTabBarDemoState extends State<CustomTabBarDemo> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: PreferredSize(
-        preferredSize: Size.fromHeight(kToolbarHeight),
-        child: Container(
-          decoration: BoxDecoration(color: appthemColor),
-          child: AppBar(
-            automaticallyImplyLeading: false,
-            backgroundColor: Colors.transparent,
-            centerTitle: true,
-            title: Text(
-              'APPLY FOR LEAVE',
-              style: TextStyle(color: Colors.white, fontSize: 16),
-            ),
-            leading: AppUtils.backButton(),
-          ),
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        backgroundColor: appthemColor,
+        centerTitle: true,
+        shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(
+          bottom: Radius.circular(20),
+        )),
+        title: Text(
+          'APPLY FOR LEAVE',
+          style: TextStyle(color: Colors.white, fontSize: 16),
         ),
+        leading: AppUtils.backButton(),
       ),
+      // appBar: PreferredSize(
+      //   preferredSize: Size.fromHeight(kToolbarHeight),
+
+      //   child: Container(
+      //     decoration: BoxDecoration(color: appthemColor),
+      //     child: AppBar(
+      //       automaticallyImplyLeading: false,
+      //       backgroundColor: Colors.transparent,
+      //       centerTitle: true,
+
+      //       title: Text(
+      //         'APPLY FOR LEAVE',
+      //         style: TextStyle(color: Colors.white, fontSize: 16),
+      //       ),
+      //       leading: AppUtils.backButton(),
+
+      //     ),
+      //   ),
+      // ),
       body: Padding(
         padding: const EdgeInsets.all(12.0),
         child: SingleChildScrollView(

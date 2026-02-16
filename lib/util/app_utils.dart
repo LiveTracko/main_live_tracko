@@ -1,4 +1,5 @@
 import 'package:cws_app/util/app_storage.dart';
+import 'package:cws_app/widgets/constant.dart';
 import 'package:floating_tabbar/Widgets/airoll.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
@@ -32,7 +33,7 @@ class AppUtils {
         onPopInvoked: (value) {},
         child: const Center(
             child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(Colors.white))),
+                valueColor: AlwaysStoppedAnimation<Color>(appthemColor))),
       ),
       barrierColor: Colors.black.withOpacity(0.6),
       barrierDismissible: false,

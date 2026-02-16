@@ -4,6 +4,7 @@ import 'dart:developer';
 import 'package:cws_app/util/app_utils.dart';
 import 'package:cws_app/widgets/constant.dart';
 import 'package:cws_app/widgets/no_content_widget.dart';
+import 'package:cws_app/widgets/shimmer_effect.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_cached_pdfview/flutter_cached_pdfview.dart';
 import 'package:flutter_file_downloader/flutter_file_downloader.dart';
@@ -39,14 +40,22 @@ class CollateralScreen extends StatelessWidget {
       body: FutureBuilder<List<dynamic>>(
           future: getCollateral(),
           builder: (context, snapshot) {
-            if (!snapshot.hasData || (snapshot.data as List).isEmpty) {
-              return NoContentScreen();
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return CommonShimmer();
+            }
+
+            if (snapshot.hasError) {
+              return Center(child: Text('Something went wrong!'));
+            }
+
+            if (!snapshot.hasData) {
+              return CommonShimmer();
             }
 
             final list = snapshot.data as List<dynamic>;
 
             if (list.isEmpty) {
-              return NoContentScreen();
+              return NoContentScreen(); // Empty data view
             }
 
             return GridView.builder(

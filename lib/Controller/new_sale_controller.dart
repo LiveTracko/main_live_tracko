@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:cws_app/util/app_utils.dart';
 import 'package:get/get.dart';
 import 'package:cws_app/network/api_client.dart';
 import 'package:cws_app/util/app_storage.dart';
@@ -185,4 +186,34 @@ class CartController extends GetxController {
       isCheckoutLoading(false);
     }
   }
+
+
+
+
+
+  Future<void> updateCartOnServer(String outletId) async {
+    final items = cartItems;
+
+    try {
+      for (var entry in items.entries) {
+        double price = getPrice(entry.key);
+        final response = await ApiClient.post("Service/addtocart", {
+          'emp_id': AppStorage.getUserId(),
+          'outlet_id': outletId,
+          'product_id': entry.key,
+          'new_price': price.toString(),
+          'qty': entry.value.toString(),
+        });
+
+        if (response.statusCode != 200) {
+          AppUtils.snackBar("Failed to update cart");
+          throw Exception('Failed to update cart');
+        }
+      }
+ 
+    } catch (e) {
+      AppUtils.snackBar("Failed to update cart: ${e.toString()}");
+    }
+  }
+
 }

@@ -10,7 +10,12 @@ class PDFViewerFromUrl extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text('View PDF')),
-      body: SfPdfViewer.network(url),
+      body: SfPdfViewer.network(
+        url,
+        onDocumentLoadFailed: (details) {
+          print("PDF Load Failed: ${details.error}");
+        },
+      ),
     );
   }
 }

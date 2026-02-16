@@ -426,7 +426,7 @@ class _PerformanceScreenState extends State<PerformanceScreen> {
                                   child: SizedBox(
                                     child: Text(
                                         maxLines: 1,
-                                        "Amout: ${topFiveOutlet[index]["amount"]}",
+                                        "Amount: ${topFiveOutlet[index]["amount"]}",
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(fontSize: 16)),
                                   ),

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
-
 import 'package:cws_app/util/app_storage.dart';
+import 'package:cws_app/widgets/constant.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -11,7 +11,7 @@ import 'package:cws_app/util/app_utils.dart';
 class CheckInController extends GetxController {
   RxString checkInTime = '00:00 AM'.obs;
   RxBool isCheckIn = false.obs;
-  RxBool isMarkVisit = true.obs;
+  RxBool isMarkVisit = false.obs;
   RxBool isShopClosed = false.obs;
   Timer? _timer;
   RxInt count = 0.obs;
@@ -19,6 +19,11 @@ class CheckInController extends GetxController {
   RxString checkOutTime = 'NA'.obs;
   RxBool isCheckOutDone = false.obs;
   RxString pjpId = ''.obs;
+
+  // RxList listOfOutlets = [].obs;
+  // RxBool isLoading = false.obs;
+  // RxList listOfDates = [].obs;
+  // RxInt currentIndex = 0.obs;
 
   void startCheckInTimer(bool checkVisit, String outletId) {
     if (count.value >= 5) {
@@ -176,7 +181,7 @@ class CheckInController extends GetxController {
 
       if (data['visit_status']['checkout_time'] != null) {
         AppUtils.snackBar('You have already checkout this outlet',
-            backgroundColor: Colors.grey, textColor: Colors.black);
+            backgroundColor: appthemColor, textColor: Colors.white);
         isCheckIn.value = true;
         isMarkVisit.value = true;
         isCheckOutDone.value = true;
@@ -185,12 +190,57 @@ class CheckInController extends GetxController {
         isCheckIn.value = true;
         isMarkVisit.value = true;
         AppUtils.snackBar("You have already visited this outlet",
-            backgroundColor: Colors.grey, textColor: Colors.black);
+            backgroundColor: appthemColor, textColor: Colors.white);
       } else {
         isMarkVisit.value = false;
       }
     }
   }
+
+  // Future<void> getOutlets() async {
+  //   isLoading(true);
+  //   final userId = AppStorage.getUserId();
+  //   ApiClient.post("Common/outlet_list", {"emp_id": userId}).then((response) {
+  //     if (response.statusCode == 200) {
+  //       final data = jsonDecode(response.body);
+  //       listOfOutlets.assignAll(data["outlet_list"] ?? []);
+  //       //     listOfOutlets(jsonDecode(data)["outlet_list"]);
+  //       for (var element in listOfOutlets) {
+  //         listOfDates.add(element["visit_date"]);
+  //       }
+  //       // listOfDates = listOfDates.toSet().toList();
+  //       // listOfDates.sort((a, b) => a.compareTo(b));
+  //       // listOfDates = listOfDates.toList();
+
+  //       /// ✅ Remove duplicates + sort
+  //       final uniqueSortedDates = listOfDates.toSet().toList()
+  //         ..sort((a, b) => a.compareTo(b));
+
+  //       listOfDates.assignAll(uniqueSortedDates);
+
+  //       final today = DateTime.now();
+  //       final todayStr =
+  //           "${today.year}-${today.month.toString().padLeft(2, "0")}-${today.day.toString().padLeft(2, "0")}";
+
+  //       final index = listOfDates.indexOf(todayStr);
+  //       //    currentIndex = listOfDates.indexOf(todayStr);
+
+  //       currentIndex.value = index != -1 ? index : listOfDates.length - 1;
+
+  //       // if (currentIndex == -1) {
+  //       //   currentIndex = listOfDates.length - 1;
+  //       // }
+  //     } else {
+  //       listOfOutlets([]);
+  //       isLoading(false);
+  //     }
+  //     isLoading(false);
+  //   }).catchError((e) {
+  //     isLoading(false);
+  //     listOfOutlets([]);
+  //     Get.snackbar("Error", e.toString());
+  //   });
+  // }
 
   @override
   void onClose() {

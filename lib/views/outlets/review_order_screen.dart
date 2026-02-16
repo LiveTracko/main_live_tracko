@@ -3,6 +3,7 @@ import 'package:cws_app/util/app_utils.dart';
 import 'package:cws_app/views/main_screen/main_screen.dart';
 import 'package:cws_app/views/outlets/transaction_detail_screen.dart';
 import 'package:cws_app/views/receipt/order_receipt.dart';
+import 'package:cws_app/views/transaction/transaction_screeen.dart';
 import 'package:cws_app/widgets/constant.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -27,6 +28,7 @@ class _ReviewOrderScreenState extends State<ReviewOrderScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      cartController.updateCartOnServer(widget.outletId);
       cartController.loadCart(widget.outletId);
     });
   }
@@ -472,7 +474,56 @@ class _ReviewOrderScreenState extends State<ReviewOrderScreen> {
 
     final success = await cartController.checkOut(widget.outletId);
     if (success) {
-      await _showSuccessDialog(cartController.orderId.value);
+      cartController.clearCart();
+      Get.off(
+        () => TransactionScreen(
+          allTransaction: true,
+          outletId: widget.outletId,
+        ),
+      );
+
+      Get.rawSnackbar(
+        messageText: Row(
+          children: [
+            const Icon(Icons.check_circle, color: Colors.white),
+            const SizedBox(width: 10),
+            const Expanded(
+              child: Text(
+                'Sales invoice created successfully!',
+                style: TextStyle(color: Colors.white, fontSize: 15),
+              ),
+            ),
+            TextButton(
+              onPressed: () => Get.to(
+                  () => ReceiptScreen(orderId: cartController.orderId.value)),
+              child: const Text('PRINT', style: TextStyle(color: Colors.white)),
+            ),
+            TextButton(
+              onPressed: () => Get.to(() => TransactionDetailScreen(
+                  orderId: cartController.orderId.value)),
+              child: const Text('VIEW', style: TextStyle(color: Colors.white)),
+            ),
+          ],
+        ),
+        backgroundColor: Colors.green.shade600,
+        borderRadius: 10,
+        margin: const EdgeInsets.all(12),
+        snackPosition: SnackPosition.BOTTOM,
+        duration: const Duration(seconds: 4),
+      );
+
+      // Get.snackbar(
+      //   'Success',
+      //   'Sales invoice created successfully!',
+      //   icon: const Icon(Icons.check_circle, color: Colors.white),
+      //   snackPosition: SnackPosition.BOTTOM,
+      //   backgroundColor: Colors.green.shade600,
+      //   colorText: Colors.white,
+      //   duration: const Duration(seconds: 3),
+      //   margin: const EdgeInsets.all(12),
+      //   borderRadius: 10,
+      // );
+      // await _showSuccessDialog(cartController.orderId.value);
     }
   }
 

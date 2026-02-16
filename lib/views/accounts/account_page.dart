@@ -2,7 +2,7 @@ import 'package:cws_app/views/check_out_screens/check_out_address.dart';
 import 'package:cws_app/views/editProfile/edit_profile.dart';
 import 'package:cws_app/views/edit_card/edit_cards.dart';
 import 'package:cws_app/views/login/login_screens.dart';
-import 'package:cws_app/views/notification/Notice_fication.dart';
+import 'package:cws_app/views/notification/Notification.dart';
 import 'package:cws_app/views/orderhistory/order_history.dart';
 import 'package:cws_app/widgets/constant.dart';
 import 'package:cws_app/widgets/drower_box.dart';

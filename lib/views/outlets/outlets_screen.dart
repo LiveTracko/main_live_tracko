@@ -76,7 +76,7 @@ class _OutletsScreenState extends State<OutletsScreen> {
         backgroundColor: appthemColor,
         centerTitle: true,
         title: const Text(
-          'Outletsssss',
+          'Outlets',
           style: TextStyle(color: Colors.white, fontSize: 20),
         ),
         shape: const RoundedRectangleBorder(
@@ -162,11 +162,16 @@ class _OutletsScreenState extends State<OutletsScreen> {
     return InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: () {
-        // Navigate to details screen on card tap
-        Get.to(() => OutletDetailsScreen(
+        Get.to(() => AddOutletScreen(
+              isEdit: true,
               outlet: outlet,
-              checkVisit: false,
+              isView: true,
             ));
+        // Navigate to details screen on card tap
+        // Get.to(() => OutletDetailsScreen(
+        //       outlet: outlet,
+        //       checkVisit: false,
+        //     ));
       },
       child: Card(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -191,21 +196,21 @@ class _OutletsScreenState extends State<OutletsScreen> {
                 color: Colors.black87),
           ),
           subtitle: Text(
-            outlet["address"] ?? "",
+            outlet["address"].replaceAll(RegExp(r'<[^>]*>'), '') ?? "",
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(color: Colors.black54, fontSize: 13),
           ),
-          trailing: IconButton(
-            icon: const Icon(Icons.info_outline_rounded, color: Colors.blue),
-            onPressed: () {
-              Get.to(() => AddOutletScreen(
-                    isEdit: true,
-                    outlet: outlet,
-                    isView: true,
-                  ));
-            },
-          ),
+          // trailing: IconButton(
+          //   icon: const Icon(Icons.info_outline_rounded, color: Colors.blue),
+          //   onPressed: () {
+          //     Get.to(() => AddOutletScreen(
+          //           isEdit: true,
+          //           outlet: outlet,
+          //           isView: true,
+          //         ));
+          //   },
+          // ),
         ),
       ),
     );

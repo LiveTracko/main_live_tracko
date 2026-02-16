@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-
 import 'package:cws_app/Controller/main_screen_controller.dart';
 import 'package:cws_app/network/api_client.dart';
 import 'package:cws_app/views/outlets/return_screen.dart';
@@ -9,7 +8,6 @@ import 'package:floating_tabbar/lib.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:velocity_x/velocity_x.dart';
-
 import '../../util/app_utils.dart';
 import '../../widgets/constant.dart';
 import 'add_outlet.dart';
@@ -234,7 +232,9 @@ class _OutletDetailsScreenState extends State<OutletDetailsScreen> {
               Column(
                 children: [
                   const Text("Check In Time",
-                      style: TextStyle(color: Colors.black, fontSize: 14)),
+                      style: TextStyle(
+                          color: Color.fromARGB(255, 86, 67, 67),
+                          fontSize: 14)),
                   const SizedBox(height: 5),
                   Obx(
                     () => Text(checkInController.checkInTime.value,
@@ -248,8 +248,8 @@ class _OutletDetailsScreenState extends State<OutletDetailsScreen> {
                       onTap: () async {
                         final bool? result = await Get.to(() => MarkVisitScreen(
                               outletId: widget.checkVisit
-                                  ? widget.outlet["outlet_id"]
-                                  : widget.outlet['id'],
+                                  ? widget.outlet["id"]
+                                  : widget.outlet['outlet_id'],
                               pjpId: widget.outlet["id"],
                               manualVisit: widget.checkVisit ? false : true,
                             ));
@@ -261,23 +261,24 @@ class _OutletDetailsScreenState extends State<OutletDetailsScreen> {
                             checkInController
                                 .manuallyCheckIn(widget.outlet['id']);
                           }
-                        } else {
-                          if (widget.checkVisit) {
-                            checkInController.checkIn(widget.outlet["id"]);
-                          } else {
-                            checkInController
-                                .manuallyCheckIn(widget.outlet['id']);
-                          }
                         }
-                        if (widget.checkVisit) {
-                          checkInController.checkIn(widget.outlet["id"]);
-                        } else {
-                          checkInController
-                              .manuallyCheckIn(widget.outlet['id']);
-                        }
-                        if (widget.checkVisit) {
-                          checkInController.markVisitCheck(widget.outlet["id"]);
-                        }
+                        // else {
+                        //   if (widget.checkVisit) {
+                        //     checkInController.checkIn(widget.outlet["id"]);
+                        //   } else {
+                        //     checkInController
+                        //         .manuallyCheckIn(widget.outlet['id']);
+                        //   }
+                        // }
+                        // if (widget.checkVisit) {
+                        //   checkInController.checkIn(widget.outlet["id"]);
+                        // } else {
+                        //   checkInController
+                        //       .manuallyCheckIn(widget.outlet['id']);
+                        // }
+                        // if (widget.checkVisit) {
+                        //   checkInController.markVisitCheck(widget.outlet["id"]);
+                        // }
                       },
                       child: Container(
                         decoration: BoxDecoration(
@@ -382,8 +383,8 @@ class _OutletDetailsScreenState extends State<OutletDetailsScreen> {
                               final bool? result =
                                   await Get.to(() => MarkVisitScreen(
                                         outletId: widget.checkVisit
-                                            ? widget.outlet["outlet_id"]
-                                            : widget.outlet['id'],
+                                            ? widget.outlet["id"]
+                                            : widget.outlet['outlet_id'],
                                         pjpId: widget.outlet["id"],
                                         manualVisit:
                                             widget.checkVisit ? false : true,
@@ -397,25 +398,26 @@ class _OutletDetailsScreenState extends State<OutletDetailsScreen> {
                                   checkInController
                                       .manuallyCheckIn(widget.outlet['id']);
                                 }
-                              } else {
-                                if (widget.checkVisit) {
-                                  checkInController
-                                      .checkIn(widget.outlet["id"]);
-                                } else {
-                                  checkInController
-                                      .manuallyCheckIn(widget.outlet['id']);
-                                }
                               }
-                              if (widget.checkVisit) {
-                                checkInController.checkIn(widget.outlet["id"]);
-                              } else {
-                                checkInController
-                                    .manuallyCheckIn(widget.outlet['id']);
-                              }
-                              if (widget.checkVisit) {
-                                checkInController
-                                    .markVisitCheck(widget.outlet["id"]);
-                              }
+                              // else {
+                              //   if (widget.checkVisit) {
+                              //     checkInController
+                              //         .checkIn(widget.outlet["id"]);
+                              //   } else {
+                              //     checkInController
+                              //         .manuallyCheckIn(widget.outlet['id']);
+                              //   }
+                              // }
+                              // if (widget.checkVisit) {
+                              //   checkInController.checkIn(widget.outlet["id"]);
+                              // } else {
+                              //   checkInController
+                              //       .manuallyCheckIn(widget.outlet['id']);
+                              // }
+                              // if (widget.checkVisit) {
+                              //   checkInController
+                              //       .markVisitCheck(widget.outlet["id"]);
+                              // }
 
                               final MainScreenController mainScreenController =
                                   Get.find();

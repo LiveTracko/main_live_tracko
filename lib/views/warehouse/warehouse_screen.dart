@@ -58,6 +58,10 @@ class _WarehouseScreenState extends State<WarehouseScreen> {
           title: const Text('Warehouse',
               style: TextStyle(color: Colors.white, fontSize: 20)),
           leading: AppUtils.backButton(),
+          shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.vertical(
+            bottom: Radius.circular(20),
+          )),
         ),
         body: Column(children: [
           const SizedBox(height: 3),
@@ -80,7 +84,7 @@ class _WarehouseScreenState extends State<WarehouseScreen> {
                 decoration: InputDecoration(
                   hintText: 'Search Warehouse',
                   hintStyle: TextStyle(color: Colors.grey.shade500),
-                  filled: true,
+                   filled: true,
                   fillColor: Colors.grey.shade100,
                   prefixIcon: const Icon(Icons.search, color: Colors.grey),
                   suffixIcon: (searchController.text.isNotEmpty ||

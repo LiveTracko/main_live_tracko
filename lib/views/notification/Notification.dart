@@ -1,6 +1,4 @@
-import 'dart:convert';
-
-import 'package:cws_app/util/app_storage.dart';
+import 'package:cws_app/Controller/notification_controller.dart';
 import 'package:cws_app/widgets/no_content_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -8,9 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:sizer/sizer.dart';
-
 import '../../Controller/main_screen_controller.dart';
-import '../../network/api_client.dart';
 import '../../util/app_utils.dart';
 import '../../widgets/constant.dart';
 
@@ -22,37 +18,15 @@ class NoticeFication extends StatefulWidget {
 }
 
 class _NoticeFicationState extends State<NoticeFication> {
-  RxBool isLoading = false.obs;
-  List<dynamic> notificationList = [];
-
-  Future<void> getNotifications() async {
-    isLoading.value = true;
-    var userId = AppStorage.getUserId();
-    var body = {"emp_id": userId};
-    print("notification list body $body");
-
-    var response = await ApiClient.post('Common/notification_list', body);
-
-    if (response.statusCode == 200) {
-      var data = jsonDecode(response.body);
-      setState(() {
-        notificationList = (data["notification_list"] ?? [])
-            .reversed
-            .toList(); // Reversed here
-      });
-      MainScreenController controller = Get.find();
-      controller.notificationCount.value = notificationList.length;
-    } else {
-      isLoading.value = false;
-      throw Exception('Failed to load data');
-    }
-    isLoading.value = false;
-  }
+  // RxBool isLoading = false.obs;
+  // List<dynamic> notificationList = [];
+  NotificationController notificationController =
+      Get.find<NotificationController>();
 
   @override
   void initState() {
     super.initState();
-    getNotifications();
+    notificationController.getNotifications();
   }
 
   @override
@@ -61,61 +35,118 @@ class _NoticeFicationState extends State<NoticeFication> {
       appBar: AppBar(
         elevation: 0.0,
         backgroundColor: appthemColor,
+        centerTitle: true,
         title:
             const Text("Notification", style: TextStyle(color: Colors.white)),
         leading: AppUtils.backButton(),
       ),
       body: Obx(() {
-        if (isLoading.value) return _buildShimmerEffect();
-        if (notificationList.isEmpty) {
+        if (notificationController.isLoading.value)
+          return _buildShimmerEffect();
+        if (notificationController.notificationList.isEmpty) {
           return const Center(child: NoContentScreen());
         }
 
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8),
           child: ListView.builder(
-            itemCount: notificationList.length,
+            itemCount: notificationController.notificationList.length,
             itemBuilder: (context, index) {
-              final notification = notificationList[index];
+              final notification =
+                  notificationController.notificationList[index];
 
               return Dismissible(
                 key: Key(notification["id"].toString()),
                 direction: DismissDirection.endToStart,
                 movementDuration: const Duration(milliseconds: 200),
                 onDismissed: (direction) {
-                  final removedItem = notificationList[index];
+                  final removedItem =
+                      notificationController.notificationList[index];
 
-                  setState(() {
-                    notificationList.removeAt(index);
-                  });
+                  showDialog(
+                    context: context,
+                    builder: (BuildContext context) {
+                      return AlertDialog(
+                        title: const Text("Confirm Delete"),
+                        content: const Text(
+                            "Are you sure you want to delete this notification?"),
+                        actions: [
+                          TextButton(
+                            onPressed: () {
+                              Navigator.of(context).pop(); // close dialog
+                            },
+                            child: const Text("Cancel"),
+                          ),
+                          TextButton(
+                            onPressed: () {
+                              Navigator.of(context).pop(); // close dialog first
 
-                  final controller = Get.find<MainScreenController>();
-                  controller.notificationCount.value = notificationList.length;
+                              notificationController.notificationList
+                                  .removeAt(index);
 
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: const Text('Notification dismissed'),
-                      action: SnackBarAction(
-                        label: 'Undo',
-                        onPressed: () {
-                          setState(() {
-                            notificationList.insert(index, removedItem);
-                          });
-                          controller.notificationCount.value =
-                              notificationList.length;
-                        },
-                      ),
-                    ),
+                              notificationController.notificationCount.value =
+                                  notificationController
+                                      .notificationList.length;
+
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: const Text('Notification deleted'),
+                                  action: SnackBarAction(
+                                    label: 'Undo',
+                                    onPressed: () {
+                                      notificationController.notificationList
+                                          .insert(index, removedItem);
+
+                                      notificationController
+                                              .notificationCount.value =
+                                          notificationController
+                                              .notificationList.length;
+                                    },
+                                  ),
+                                ),
+                              );
+                            },
+                            child: const Text("Delete",
+                                style: TextStyle(color: Colors.red)),
+                          ),
+                        ],
+                      );
+                    },
                   );
+
+                  // final removedItem = notificationList[index];
+
+                  // setState(() {
+                  //   notificationList.removeAt(index);
+                  // });
+
+                  // final controller = Get.find<MainScreenController>();
+                  // controller.notificationCount.value = notificationList.length;
+
+                  // ScaffoldMessenger.of(context).showSnackBar(
+                  //   SnackBar(
+                  //     content: const Text('Notification dismissed'),
+                  //     action: SnackBarAction(
+                  //       label: 'Undo',
+                  //       onPressed: () {
+                  //         setState(() {
+                  //           notificationList.insert(index, removedItem);
+                  //         });
+                  //         controller.notificationCount.value =
+                  //             notificationList.length;
+                  //       },
+                  //     ),
+                  //   ),
+                  // );
                 },
                 child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 0.8.h),
+                  padding: EdgeInsets.symmetric(vertical: 0.5.h),
                   child: Material(
-                    elevation: 3,
-                    borderRadius: BorderRadius.circular(12),
+                    elevation: 1.5,
+                    borderRadius: BorderRadius.circular(8),
                     color: Colors.white,
                     child: InkWell(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(8),
                       onTap: () {
                         showDialog(
                           context: context,
@@ -123,7 +154,7 @@ class _NoticeFicationState extends State<NoticeFication> {
                             shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12)),
                             titlePadding: const EdgeInsets.only(
-                                top: 12, left: 16, right: 16),
+                                top: 8, left: 10, right: 10),
                             contentPadding:
                                 const EdgeInsets.fromLTRB(16, 8, 16, 0),
                             title: Text(
@@ -141,12 +172,12 @@ class _NoticeFicationState extends State<NoticeFication> {
                                 Text(
                                   "Date: ${DateFormat('dd-MM-yyyy').format(DateTime.parse(notification["created"]))}",
                                   style: GoogleFonts.poppins(
-                                      fontSize: 11.5, color: Colors.grey[700]),
+                                      fontSize: 12, color: Colors.grey[700]),
                                 ),
                                 Text(
                                   "ID: ${notification["id"]}",
                                   style: GoogleFonts.poppins(
-                                      fontSize: 11.5, color: Colors.grey[700]),
+                                      fontSize: 12, color: Colors.grey[700]),
                                 ),
                               ],
                             ),
@@ -169,9 +200,11 @@ class _NoticeFicationState extends State<NoticeFication> {
                           children: [
                             CircleAvatar(
                               radius: 20,
-                              backgroundColor: appthemColor.withOpacity(0.2),
-                              child: Icon(Icons.notifications,
-                                  color: appthemColor),
+                              backgroundColor: appthemColor,
+                              child: Icon(
+                                Icons.notifications_outlined,
+                                color: Colors.white,
+                              ),
                             ),
                             SizedBox(width: 4.w),
                             Expanded(
@@ -204,7 +237,7 @@ class _NoticeFicationState extends State<NoticeFication> {
                                   horizontal: 2.w, vertical: 0.5.h),
                               margin: EdgeInsets.only(left: 2.w),
                               decoration: BoxDecoration(
-                                color: appthemColor.withOpacity(0.1),
+                                color: appthemColor,
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
@@ -212,8 +245,8 @@ class _NoticeFicationState extends State<NoticeFication> {
                                   DateTime.parse(notification["created"]),
                                 ),
                                 style: GoogleFonts.poppins(
-                                  fontSize: 13.5.sp,
-                                  color: appthemColor,
+                                  fontSize: 14.sp,
+                                  color: Colors.white,
                                 ),
                               ),
                             ),

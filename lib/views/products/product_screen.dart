@@ -1,5 +1,4 @@
 import 'dart:convert';
-
 import 'package:cws_app/views/products/subcategory_product.dart';
 import 'package:cws_app/widgets/constant.dart';
 import 'package:cws_app/widgets/no_content_widget.dart';

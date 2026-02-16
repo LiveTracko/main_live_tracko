@@ -1,5 +1,7 @@
 import 'dart:convert';
+import 'dart:developer';
 import 'package:cws_app/Controller/main_screen_controller.dart';
+import 'package:cws_app/Controller/notification_controller.dart';
 import 'package:cws_app/helper/app_static.dart';
 import 'package:cws_app/network/api_client.dart';
 import 'package:cws_app/services/user_services.dart';
@@ -16,7 +18,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
+import 'package:in_app_review/in_app_review.dart';
 import 'package:lottie/lottie.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sizer/sizer.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../Controller/location_controller.dart';
 import '../../util/app_utils.dart';
 import '../about_us/feedback_screen.dart';
@@ -25,8 +31,7 @@ import '../attendance/attendance_screen.dart';
 import '../collateral/collateral_screen.dart';
 import '../da_form/da_generic_form.dart';
 import '../editProfile/my_info_screen.dart';
-import '../leave/leave_request_new.dart';
-import '../notification/Notice_fication.dart';
+import '../notification/Notification.dart';
 import '../outlets/add_outlet.dart';
 import '../outlets/outlet_pjp.dart';
 import '../outlets/outlets_screen.dart';
@@ -34,6 +39,7 @@ import '../products/product_screen.dart';
 import '../transaction/transaction_screeen.dart';
 import '../warehouse/warehouse_screen.dart';
 import "package:http/http.dart" as http;
+// ignore: depend_on_referenced_packages
 import 'package:intl/intl.dart';
 
 class MainScreen extends StatefulWidget {
@@ -46,13 +52,18 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   String logo = "";
   late LocationService _locationService;
+  final InAppReview inAppReview = InAppReview.instance;
+  NotificationController notificationController =
+      Get.put(NotificationController());
 
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(milliseconds: 100), () async {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await notificationController.getNotifications();
       await checkAttendance();
-      AppUtils.greetDialogue();
+      showGreetDialogOncePerDay();
+      // AppUtils.greetDialogue();
       await mainScreenController.getDailySales();
       await mainScreenController.salesVisitCount();
       getLogo();
@@ -62,10 +73,23 @@ class _MainScreenState extends State<MainScreen> {
     });
   }
 
+  Future<void> showGreetDialogOncePerDay() async {
+    final prefs = await SharedPreferences.getInstance();
+    final today = DateTime.now();
+    final lastShownDate = prefs.getString('lastGreetDate');
+
+    // If not shown today
+    if (lastShownDate != "${today.year}-${today.month}-${today.day}") {
+      AppUtils.greetDialogue(); // ✅ Your dialog call
+
+      await prefs.setString(
+          'lastGreetDate', "${today.year}-${today.month}-${today.day}");
+    }
+  }
+
   @override
   void dispose() {
     _locationService.stopLocationUpdates();
-
     super.dispose();
   }
 
@@ -234,7 +258,7 @@ class _MainScreenState extends State<MainScreen> {
         // ),
         actions: [
           Obx(() {
-            final count = mainScreenController.notificationCount.value;
+            final count = notificationController.notificationCount.value;
 
             return Stack(
               clipBehavior: Clip.none,
@@ -281,94 +305,67 @@ class _MainScreenState extends State<MainScreen> {
         ],
       ),
       drawer: buildDrawer(context),
-      body: Column(
-        children: [
-          Container(
-            height: 80,
-            decoration: const BoxDecoration(
-                color: appthemColor,
-                borderRadius: BorderRadius.only(
-                  bottomLeft: Radius.circular(20),
-                  bottomRight: Radius.circular(20),
-                )),
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Positioned(
-                  bottom: -50,
-                  left: 0,
-                  right: 0,
-                  top: 0,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Obx(
-                        () => Text(
-                            "Hello, ${UserServices.instance.userDetails.value.name.toString().split(" ").first}",
-                            style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold)),
-                      ),
-                      Container(
-                        margin:
-                            const EdgeInsets.only(left: 20, right: 20, top: 10),
-                        decoration: BoxDecoration(
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
-                              blurRadius: 10,
-                              spreadRadius: 5,
-                            )
-                          ],
-                          color: Colors.white,
-                          borderRadius: const BorderRadius.all(
-                            Radius.circular(20),
-                          ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Container(
+              height: 80,
+              decoration: const BoxDecoration(
+                  color: appthemColor,
+                  borderRadius: BorderRadius.only(
+                    bottomLeft: Radius.circular(20),
+                    bottomRight: Radius.circular(20),
+                  )),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned(
+                    bottom: -50,
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Obx(
+                          () => Text(
+                              "Hello, ${UserServices.instance.userDetails.value.name?.toString().split(" ").first ?? ''}",
+                              style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold)),
                         ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(6.0),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text('Daily Sales',
-                                        style: TextStyle(
-                                            color: Colors.grey.shade700,
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.bold)),
-                                    Text(
-                                        '₹ ${mainScreenController.dailySales.value}',
-                                        style: TextStyle(
-                                            color: appthemColor,
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.bold)),
-                                  ],
-                                ),
-                              ),
-                              Container(
-                                height: 50,
-                                width: 1,
-                                color: Colors.black12,
-                              ),
-                              Expanded(
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 4.0),
+                        Container(
+                          margin:
+                              EdgeInsets.only(left: 2.w, right: 2.w, top: 2.h),
+                          decoration: BoxDecoration(
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.1),
+                                blurRadius: 10,
+                                spreadRadius: 5,
+                              )
+                            ],
+                            color: Colors.white,
+                            borderRadius: const BorderRadius.all(
+                              Radius.circular(20),
+                            ),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(6.0),
+                            child: Row(
+                              children: [
+                                Expanded(
                                   child: Column(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
-                                      Text('Monthly Target',
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
+                                      Text('Daily Sales',
                                           style: TextStyle(
                                               color: Colors.grey.shade700,
                                               fontSize: 16,
                                               fontWeight: FontWeight.bold)),
                                       Text(
-                                          '₹ ${mainScreenController.target.value}',
+                                          '₹ ${priceFormatter(mainScreenController.dailySales.value)}',
                                           style: TextStyle(
                                               color: appthemColor,
                                               fontSize: 16,
@@ -376,327 +373,366 @@ class _MainScreenState extends State<MainScreen> {
                                     ],
                                   ),
                                 ),
-                              ),
-                              Container(
-                                height: 50,
-                                width: 1,
-                                color: Colors.black12,
-                              ),
-                              SizedBox(
-                                width: 70,
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text('Visit',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                            color: Colors.grey.shade700,
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.bold)),
-                                    Text(mainScreenController.salesVisit.value,
-                                        style: TextStyle(
-                                            color: appthemColor,
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.bold)),
-                                  ],
+                                Container(
+                                  height: 50,
+                                  width: 1,
+                                  color: Colors.black12,
                                 ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 40),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.all(12.0),
-              child: Column(
-                children: [
-                  Expanded(
-                    child: GridView(
-                      padding: const EdgeInsets.symmetric(horizontal: 30),
-                      shrinkWrap: true,
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        crossAxisSpacing: 20,
-                        mainAxisSpacing: 20,
-                      ),
-                      children: [
-                        GestureDetector(
-                          onTap: () {
-                            Get.to(() => OutletsPjpScreen());
-                          },
-                          child: const Card(
-                            elevation: 5,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Icon(Icons.work_rounded,
-                                    size: 50, color: appthemColor),
-                                SizedBox(height: 10),
-                                Text(
-                                  'Route Plan',
-                                  style: TextStyle(
-                                      color: Colors.black, fontSize: 16),
+                                Expanded(
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 4.0),
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Text('Monthly Target',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                                color: Colors.grey.shade700,
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.bold)),
+                                        Text(
+                                            '₹ ${priceFormatter(mainScreenController.target.value)}',
+                                            style: TextStyle(
+                                                color: appthemColor,
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.bold)),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                Container(
+                                  height: 50,
+                                  width: 1,
+                                  color: Colors.black12,
+                                ),
+                                SizedBox(
+                                  width: 70,
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text('Visit',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                              color: Colors.grey.shade700,
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.bold)),
+                                      Obx(
+                                        () => Text(
+                                            mainScreenController
+                                                .salesVisit.value,
+                                            style: TextStyle(
+                                                color: appthemColor,
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.bold)),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ],
                             ),
                           ),
                         ),
-                        GestureDetector(
-                          onTap: () {
-                            Get.to(() => const OutletsScreen());
-                          },
-                          child: const Card(
-                            elevation: 5,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Icon(Icons.store,
-                                    size: 50, color: appthemColor),
-                                SizedBox(height: 10),
-                                Text('Outlets',
-                                    style: TextStyle(
-                                        color: Colors.black, fontSize: 16)),
-                              ],
-                            ),
-                          ),
-                        ),
-                        // GestureDetector(
-                        //   onTap: () {
-                        //     Get.to(() => const ItemsScreen());
-                        //   },
-                        //   child: Card(
-                        //     child: Column(
-                        //       mainAxisAlignment: MainAxisAlignment.center,
-                        //       crossAxisAlignment: CrossAxisAlignment.center,
-                        //       children: [
-                        //         Icon(Icons.indeterminate_check_box_rounded, size: 50, color: appthemColor),
-                        //         SizedBox(height: 10),
-                        //         Text('Items', style: TextStyle(color: Colors.black, fontSize: 16)),
-                        //       ],
-                        //     ),
-                        //   ),
-                        // ),
-                        GestureDetector(
-                          onTap: () {
-                            Get.to(() => const AttendanceScreen());
-                          },
-                          child: const Card(
-                            elevation: 5,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Icon(Icons.fingerprint_rounded,
-                                    size: 50, color: appthemColor),
-                                SizedBox(height: 10),
-                                Text('Attendance',
-                                    style: TextStyle(
-                                        color: Colors.black, fontSize: 16)),
-                              ],
-                            ),
-                          ),
-                        ),
-                        GestureDetector(
-                          onTap: () {
-                            Get.to(() => WarehouseScreen());
-                          },
-                          child: const Card(
-                            elevation: 5,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Icon(Icons.warehouse_rounded,
-                                    size: 50, color: appthemColor),
-                                SizedBox(height: 10),
-                                Text('WareHouse',
-                                    style: TextStyle(
-                                        color: Colors.black, fontSize: 16)),
-                              ],
-                            ),
-                          ),
-                        ),
-                        GestureDetector(
-                          onTap: () {
-                            Get.to(() => const TransactionScreen(
-                                  allTransaction: true,
-                                  outletId: "0",
-                                ));
-                          },
-                          child: const Card(
-                            elevation: 5,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Icon(Icons.sticky_note_2_rounded,
-                                    size: 50, color: appthemColor),
-                                SizedBox(height: 10),
-                                Text('Transactions',
-                                    style: TextStyle(
-                                        color: Colors.black, fontSize: 16)),
-                              ],
-                            ),
-                          ),
-                        ),
-                        // GestureDetector(
-                        //   onTap: () {
-                        //     Get.to(() => const HelpScreen());
-                        //   },
-                        //   child: const Card(
-                        //     child: Column(
-                        //       mainAxisAlignment: MainAxisAlignment.center,
-                        //       crossAxisAlignment: CrossAxisAlignment.center,
-                        //       children: [
-                        //         Icon(Icons.help_rounded,
-                        //             size: 50, color: appthemColor),
-                        //         SizedBox(height: 10),
-                        //         Text('Help',
-                        //             style: TextStyle(
-                        //                 color: Colors.black, fontSize: 16)),
-                        //       ],
-                        //     ),
-                        //   ),
-                        // ),
-                        GestureDetector(
-                          onTap: () {
-                            Get.to(() => ProductsScreen());
-                          },
-                          child: const Card(
-                            elevation: 5,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Icon(Icons.shopping_bag,
-                                    size: 50, color: appthemColor),
-                                SizedBox(height: 10),
-                                Text('All Products',
-                                    style: TextStyle(
-                                        color: Colors.black, fontSize: 16)),
-                              ],
-                            ),
-                          ),
-                        ),
-                        GestureDetector(
-                          onTap: () {
-                            Get.to(() => HrMsScreen());
-                          },
-                          child: const Card(
-                            elevation: 5,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Icon(Icons.call, size: 50, color: appthemColor),
-                                SizedBox(height: 10),
-                                Text('HRMS',
-                                    style: TextStyle(
-                                        color: Colors.black, fontSize: 16)),
-                              ],
-                            ),
-                          ),
-                        ),
-
-                        //leaves
-                        // GestureDetector(
-                        //   onTap: () {
-                        //     Get.to(() => HrMsScreen());
-                        //   },
-                        //   child: const Card(
-                        //     elevation: 5,
-                        //     child: Column(
-                        //       mainAxisAlignment: MainAxisAlignment.center,
-                        //       crossAxisAlignment: CrossAxisAlignment.center,
-                        //       children: [
-                        //         Icon(LucideIcons.calendarDays,
-                        //             size: 40, color: appthemColor),
-                        //         SizedBox(height: 10),
-                        //         Text('Leaves',
-                        //             style: TextStyle(
-                        //                 color: Colors.black, fontSize: 16)),
-                        //       ],
-                        //     ),
-                        //   ),
-                        // ),
                       ],
                     ),
                   ),
-                  SizedBox(
-                    height: 10,
-                  ),
-                  Align(
-                    alignment: Alignment.bottomCenter,
-                    child: GestureDetector(
-                      onTap: () {
-                        // Handle button tap here
-                        showCheckOutDialogue();
-                        print("Checkout after marking presence");
-                      },
-                      child: Container(
-                        padding:
-                            EdgeInsets.symmetric(vertical: 9, horizontal: 17),
-                        decoration: BoxDecoration(
-                          color:
-                              kPrimaryColor, // A professional green color for confirmation
-                          borderRadius:
-                              BorderRadius.circular(30), // Rounded corners
-                          // border: Border.all(
-                          //     color: Colors.white,
-                          //     width: 0), // White border for emphasis
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black26, // Shadow color
-                              offset: Offset(0, 6), // Shadow position
-                              blurRadius: 5, // Shadow blur
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons
-                                  .personal_injury_rounded, // Presence confirmation icon
-                              color: Colors.white, // Icon color
-                            ),
-                            SizedBox(width: 12),
-                            Text(
-                              'Checkout', // Button text
-                              style: TextStyle(
-                                color: Colors.white, // Text color
-                                fontSize: 18, // Text size
-                                fontWeight: FontWeight.bold, // Text weight
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  //Link
-                  // const Spacer(),
-                  // const SizedBox(height: 10),
-                  const Divider(color: Colors.black12),
-                  // const SizedBox(height: 10),
-                  Text("Logged in at ${staticData.logInTime}",
-                      style: TextStyle(color: Colors.black54, fontSize: 14)),
                 ],
               ),
             ),
-          ),
-        ],
+            const SizedBox(height: 40),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(12.0),
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: GridView(
+                        padding: const EdgeInsets.symmetric(horizontal: 30),
+                        shrinkWrap: true,
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 20,
+                          mainAxisSpacing: 20,
+                        ),
+                        children: [
+                          GestureDetector(
+                            onTap: () {
+                              Get.to(() => OutletsPjpScreen());
+                            },
+                            child: const Card(
+                              elevation: 5,
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.work_rounded,
+                                      size: 50, color: appthemColor),
+                                  SizedBox(height: 10),
+                                  Text(
+                                    'Route Plan',
+                                    style: TextStyle(
+                                        color: Colors.black, fontSize: 16),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          GestureDetector(
+                            onTap: () {
+                              Get.to(() => const OutletsScreen());
+                            },
+                            child: const Card(
+                              elevation: 5,
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.store,
+                                      size: 50, color: appthemColor),
+                                  SizedBox(height: 10),
+                                  Text('Outlets',
+                                      style: TextStyle(
+                                          color: Colors.black, fontSize: 16)),
+                                ],
+                              ),
+                            ),
+                          ),
+                          // GestureDetector(
+                          //   onTap: () {
+                          //     Get.to(() => const ItemsScreen());
+                          //   },
+                          //   child: Card(
+                          //     child: Column(
+                          //       mainAxisAlignment: MainAxisAlignment.center,
+                          //       crossAxisAlignment: CrossAxisAlignment.center,
+                          //       children: [
+                          //         Icon(Icons.indeterminate_check_box_rounded, size: 50, color: appthemColor),
+                          //         SizedBox(height: 10),
+                          //         Text('Items', style: TextStyle(color: Colors.black, fontSize: 16)),
+                          //       ],
+                          //     ),
+                          //   ),
+                          // ),
+                          GestureDetector(
+                            onTap: () {
+                              Get.to(() => const AttendanceScreen());
+                            },
+                            child: const Card(
+                              elevation: 5,
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.fingerprint_rounded,
+                                      size: 50, color: appthemColor),
+                                  SizedBox(height: 10),
+                                  Text('Attendance',
+                                      style: TextStyle(
+                                          color: Colors.black, fontSize: 16)),
+                                ],
+                              ),
+                            ),
+                          ),
+                          GestureDetector(
+                            onTap: () {
+                              Get.to(() => WarehouseScreen());
+                            },
+                            child: const Card(
+                              elevation: 5,
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.warehouse_rounded,
+                                      size: 50, color: appthemColor),
+                                  SizedBox(height: 10),
+                                  Text('WareHouse',
+                                      style: TextStyle(
+                                          color: Colors.black, fontSize: 16)),
+                                ],
+                              ),
+                            ),
+                          ),
+                          GestureDetector(
+                            onTap: () {
+                              Get.to(() => const TransactionScreen(
+                                    allTransaction: true,
+                                    outletId: "0",
+                                  ));
+                            },
+                            child: const Card(
+                              elevation: 5,
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.sticky_note_2_rounded,
+                                      size: 50, color: appthemColor),
+                                  SizedBox(height: 10),
+                                  Text('Transactions',
+                                      style: TextStyle(
+                                          color: Colors.black, fontSize: 16)),
+                                ],
+                              ),
+                            ),
+                          ),
+                          // GestureDetector(
+                          //   onTap: () {
+                          //     Get.to(() => const HelpScreen());
+                          //   },
+                          //   child: const Card(
+                          //     child: Column(
+                          //       mainAxisAlignment: MainAxisAlignment.center,
+                          //       crossAxisAlignment: CrossAxisAlignment.center,
+                          //       children: [
+                          //         Icon(Icons.help_rounded,
+                          //             size: 50, color: appthemColor),
+                          //         SizedBox(height: 10),
+                          //         Text('Help',
+                          //             style: TextStyle(
+                          //                 color: Colors.black, fontSize: 16)),
+                          //       ],
+                          //     ),
+                          //   ),
+                          // ),
+                          GestureDetector(
+                            onTap: () {
+                              Get.to(() => ProductsScreen());
+                            },
+                            child: const Card(
+                              elevation: 5,
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.shopping_bag,
+                                      size: 50, color: appthemColor),
+                                  SizedBox(height: 10),
+                                  Text('All Products',
+                                      style: TextStyle(
+                                          color: Colors.black, fontSize: 16)),
+                                ],
+                              ),
+                            ),
+                          ),
+                          GestureDetector(
+                            onTap: () {
+                              Get.to(() => HrMsScreen());
+                            },
+                            child: const Card(
+                              elevation: 5,
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.call,
+                                      size: 50, color: appthemColor),
+                                  SizedBox(height: 10),
+                                  Text('HRMS',
+                                      style: TextStyle(
+                                          color: Colors.black, fontSize: 16)),
+                                ],
+                              ),
+                            ),
+                          ),
+
+                          //leaves
+                          // GestureDetector(
+                          //   onTap: () {
+                          //     Get.to(() => HrMsScreen());
+                          //   },
+                          //   child: const Card(
+                          //     elevation: 5,
+                          //     child: Column(
+                          //       mainAxisAlignment: MainAxisAlignment.center,
+                          //       crossAxisAlignment: CrossAxisAlignment.center,
+                          //       children: [
+                          //         Icon(LucideIcons.calendarDays,
+                          //             size: 40, color: appthemColor),
+                          //         SizedBox(height: 10),
+                          //         Text('Leaves',
+                          //             style: TextStyle(
+                          //                 color: Colors.black, fontSize: 16)),
+                          //       ],
+                          //     ),
+                          //   ),
+                          // ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(
+                      height: 5,
+                    ),
+                    // Align(
+                    //   alignment: Alignment.bottomCenter,
+                    //   child: GestureDetector(
+                    //     onTap: () {
+                    //       // Handle button tap here
+                    //       showCheckOutDialogue();
+                    //       print("Checkout after marking presence");
+                    //     },
+                    //     child: Container(
+                    //       padding:
+                    //           EdgeInsets.symmetric(vertical: 9, horizontal: 17),
+                    //       decoration: BoxDecoration(
+                    //         color:
+                    //             kPrimaryColor, // A professional green color for confirmation
+                    //         borderRadius:
+                    //             BorderRadius.circular(30), // Rounded corners
+                    //         // border: Border.all(
+                    //         //     color: Colors.white,
+                    //         //     width: 0), // White border for emphasis
+                    //         boxShadow: [
+                    //           BoxShadow(
+                    //             color: Colors.black26, // Shadow color
+                    //             offset: Offset(0, 6), // Shadow position
+                    //             blurRadius: 5, // Shadow blur
+                    //           ),
+                    //         ],
+                    //       ),
+                    //       child: Row(
+                    //         mainAxisSize: MainAxisSize.min,
+                    //         children: [
+                    //           Icon(
+                    //             Icons
+                    //                 .personal_injury_rounded, // Presence confirmation icon
+                    //             color: Colors.white, // Icon color
+                    //           ),
+                    //           SizedBox(width: 12),
+                    //           Text(
+                    //             'Checkout', // Button text
+                    //             style: TextStyle(
+                    //               color: Colors.white, // Text color
+                    //               fontSize: 18, // Text size
+                    //               fontWeight: FontWeight.bold, // Text weight
+                    //             ),
+                    //           ),
+                    //         ],
+                    //       ),
+                    //     ),
+                    //   ),
+                    // ),
+
+                    //Link
+                    // const Spacer(),
+                    // const SizedBox(height: 10),
+                    //   const Divider(color: Colors.black12),
+                    // const SizedBox(height: 10),
+                    Text("Logged in at ${staticData.logInTime}",
+                        style: TextStyle(
+                            color: Colors.black54,
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold)),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -757,11 +793,24 @@ class _MainScreenState extends State<MainScreen> {
           buildDrawerTile(Icons.add_business_rounded, "Add Outlet", () {
             Get.to(() => const AddOutletScreen());
           }),
-          buildDrawerTile(Icons.work_history_rounded, "Leave Request", () {
-            Get.to(() => const CustomTabBarDemo());
-          }),
+          // buildDrawerTile(Icons.work_history_rounded, "Leave Request", () {
+          //   Get.to(() => const CustomTabBarDemo());
+          // }),
           buildDrawerTile(Icons.feedback_rounded, "Feedback", () {
             Get.to(() => FeedBackScreen());
+          }),
+
+          buildDrawerTile(Icons.info_outline, "About us", () {
+            _launchWebsite('https://livetracko.com/about/');
+          }),
+          buildDrawerTile(Icons.star, "Rate us", () {
+            // requestReview();
+            _launchWebsite(
+                'https://play.google.com/store/apps/details?id=com.cws.livetracko');
+          }),
+
+          buildDrawerTile(Icons.personal_injury_rounded, "checkout", () {
+            showCheckOutDialogue();
           }),
 
           const Spacer(),
@@ -776,7 +825,7 @@ class _MainScreenState extends State<MainScreen> {
             textColor: Colors.red.shade700,
           ),
 
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Text("Version ${mainScreenController.appVersion.value}",
               style: const TextStyle(color: Colors.black45)),
           const SizedBox(height: 10),
@@ -787,27 +836,83 @@ class _MainScreenState extends State<MainScreen> {
 
 // ------------------- Helper Widgets -------------------
 
+  // Widget buildDrawerTile(
+  //   IconData icon,
+  //   String title,
+  //   VoidCallback onTap, {
+  //   Color iconColor = Colors.black,
+  //   Color textColor = Colors.black,
+  // }) {
+  //   return Flexible(
+  //     child: ListTile(
+  //       leading: Icon(icon, color: iconColor),
+  //       title: Text(
+  //         title,
+  //         style: TextStyle(
+  //           color: textColor,
+  //           fontSize: 16,
+  //           fontWeight: FontWeight.bold,
+  //         ),
+  //       ),
+  //       onTap: () {
+  //         Get.back();
+  //         onTap();
+  //       },
+  //     ),
+  //   );
+  // }
+
   Widget buildDrawerTile(
     IconData icon,
     String title,
     VoidCallback onTap, {
     Color iconColor = Colors.black,
     Color textColor = Colors.black,
+    Color backgroundColor = Colors.white,
+    Color highlightColor = Colors.grey,
   }) {
-    return ListTile(
-      leading: Icon(icon, color: iconColor),
-      title: Text(
-        title,
-        style: TextStyle(
-          color: textColor,
-          fontSize: 16,
-          fontWeight: FontWeight.bold,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        splashColor: Colors.grey.shade300,
+        highlightColor: highlightColor,
+        onTap: () {
+          Get.back();
+          onTap();
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          decoration: BoxDecoration(
+            color: backgroundColor,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 4,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Icon(icon, color: iconColor, size: 24),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    color: textColor,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
+            ],
+          ),
         ),
       ),
-      onTap: () {
-        Get.back();
-        onTap();
-      },
     );
   }
 
@@ -922,5 +1027,60 @@ class _MainScreenState extends State<MainScreen> {
         ],
       ),
     );
+  }
+
+  String priceFormatter(dynamic price) {
+    String val = '';
+    // if (price == "null") return '0';
+    try {
+      final formatter = NumberFormat.decimalPattern('en_IN');
+      dynamic pr;
+      // int? pr = int.tryParse(price);
+      if (price.toString().contains('.')) {
+        final parsed = double.tryParse(price.toString());
+        pr = parsed?.toInt(); // this will floor the decimal part
+      } else {
+        pr = double.tryParse("$price");
+      }
+      if (pr != 0 || price != '0' || pr != '0.0' || pr != 0.0) {
+        val = formatter.format(pr);
+      } else if (pr == null || pr == 'null') {
+        // double? p = double.tryParse(price);
+        // val = formatter.format(p);
+      } else {
+        val = price;
+      }
+    } catch (e) {
+      customLog("unable to format price $e", name: "priceFormatter ");
+      val = price;
+    }
+    return val;
+  }
+
+  Future<void> _launchWebsite(String link) async {
+    final Uri url = Uri.parse(link); // your site
+    if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
+      throw Exception('Could not launch $url');
+    }
+  }
+
+  Future<void> requestReview() async {
+    try {
+      log("Checking if in-app review is available...");
+      bool available = await inAppReview.isAvailable();
+      log("In-app review available: $available");
+
+      if (available) {
+        log("Requesting in-app review...");
+        await inAppReview.requestReview();
+        log("requestReview() called. Note: System may decide not to show dialog.");
+      } else {
+        log("In-app review not available, opening store listing as fallback...");
+        await inAppReview.openStoreListing();
+        log("openStoreListing() called.");
+      }
+    } catch (e) {
+      log('Error requesting in-app review: $e');
+    }
   }
 }

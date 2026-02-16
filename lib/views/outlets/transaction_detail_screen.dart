@@ -61,7 +61,7 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
 
     for (int i = 0; i < orderList.length; i++) {
       totalAmount += double.parse(orderList[i]['total_price']);
-      taxAmount += double.parse(orderList[i]['gst']);
+      taxAmount += double.parse(orderList[i]['tax_amount']);
       // discount += double.parse(orderList[i]['discount']);
       gst += double.parse(orderList[i]['gst']);
     }
@@ -148,6 +148,10 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
         backgroundColor: const Color(0xffF3F3F3),
         appBar: AppBar(
           backgroundColor: appthemColor,
+          shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.vertical(
+            bottom: Radius.circular(20),
+          )),
           title: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -259,7 +263,7 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
                                       children: [
                                         Row(
                                           children: [
-                                            Text("Tax Amount",
+                                            Text("Tax Amount (Inclusive)",
                                                 style: TextStyle(
                                                     color: Colors.black,
                                                     fontSize: 16)),
@@ -273,21 +277,21 @@ class _TransactionDetailScreenState extends State<TransactionDetailScreen> {
                                           ],
                                         ),
                                         const SizedBox(height: 5),
-                                        Row(
-                                          children: [
-                                            Text("GST",
-                                                style: TextStyle(
-                                                    color: Colors.black,
-                                                    fontSize: 16)),
-                                            Spacer(),
-                                            Obx(
-                                              () => Text("₹ ${gst.value}",
-                                                  style: TextStyle(
-                                                      color: Colors.black,
-                                                      fontSize: 16)),
-                                            )
-                                          ],
-                                        ),
+                                        // Row(
+                                        //   children: [
+                                        //     Text("GST",
+                                        //         style: TextStyle(
+                                        //             color: Colors.black,
+                                        //             fontSize: 16)),
+                                        //     Spacer(),
+                                        //     Obx(
+                                        //       () => Text("${gst.value} %",
+                                        //           style: TextStyle(
+                                        //               color: Colors.black,
+                                        //               fontSize: 16)),
+                                        //     )
+                                        //   ],
+                                        // ),
                                         // const SizedBox(height: 5),
                                         // const Row(
                                         //   children: [

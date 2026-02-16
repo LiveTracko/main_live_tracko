@@ -1,7 +1,7 @@
 class staticData {
   static String logInTime = "00:00";
   static String comapanyName = 'cosmic';
-  static String baseUrl = '';
+  static String baseUrl = 'https://livetracko.com';
 
   static String get profileUrl =>
       'https://livetracko.com/$comapanyName/api/upload/documents/';

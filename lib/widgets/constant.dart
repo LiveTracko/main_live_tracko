@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 const Color themeColor = Color(0xFF000EBE);
 
 const Color appthemColor = Color(0xFF000EBE);
+const Color errorColor = Color.fromARGB(255, 200, 51, 51);
 const Color primaryColor = Color(0xFF7D84B2);
 
 //const Color buttonColor= Color.fromRGBO(20, 146, 230, 1);

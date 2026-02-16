@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:cws_app/util/app_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -52,28 +50,29 @@ class _FeedBackScreenState extends State<FeedBackScreen> {
     }
   }
 
-  Future<void> fetchFeedback() async {
-    var userId = AppStorage.getUserId();
-    var body = {"emp_id": userId};
+  // Future<void> fetchFeedback() async {
+  //   var userId = AppStorage.getUserId();
+  //   var body = {"emp_id": userId};
 
-    var response = await ApiClient.post('Common/feedback_fetch', body);
+  //   var response = await ApiClient.post('Common/feedback_fetch', body);
 
-    if (response.statusCode == 200) {
-      var data = jsonDecode(response.body);
-      var fetched = data["feedback_fetch"];
-      setState(() {
-        rating = int.tryParse(fetched?['rating'] ?? '4')?.clamp(1, 4) ?? 4;
-        feedbackController.text = fetched?['feedback'] ?? "";
-      });
-    } else {
-      print("Failed to fetch feedback");
-    }
-  }
+  //   if (response.statusCode == 200) {
+  //     feedbackController.text = '';
+  //     var data = jsonDecode(response.body);
+  //     var fetched = data["feedback_fetch"];
+  //     setState(() {
+  //       rating = int.tryParse(fetched?['rating'] ?? '4')?.clamp(1, 4) ?? 4;
+  //       feedbackController.text = fetched?['feedback'] ?? "";
+  //     });
+  //   } else {
+  //     print("Failed to fetch feedback");
+  //   }
+  // }
 
   @override
   void initState() {
     super.initState();
-    fetchFeedback();
+    //   fetchFeedback();
   }
 
   @override
@@ -81,12 +80,11 @@ class _FeedBackScreenState extends State<FeedBackScreen> {
     return Scaffold(
       backgroundColor: Colors.grey.shade100,
       appBar: AppBar(
-        elevation: 0,
-        centerTitle: true,
-        backgroundColor: appthemColor,
-        title: const Text("Feedback", style: TextStyle(color: Colors.white)),
-        leading: AppUtils.backButton(),
-      ),
+          elevation: 0,
+          centerTitle: true,
+          backgroundColor: appthemColor,
+          title: const Text("Feedback", style: TextStyle(color: Colors.white)),
+          leading: AppUtils.backButton()),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         physics: const BouncingScrollPhysics(),

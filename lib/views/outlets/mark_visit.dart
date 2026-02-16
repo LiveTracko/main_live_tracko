@@ -1,9 +1,11 @@
 import 'dart:developer';
 // Import this for File
-
+import 'package:cws_app/Controller/main_screen_controller.dart';
+import 'package:cws_app/Controller/pjp_outlet_controller.dart';
 import 'package:cws_app/util/app_storage.dart';
 import 'package:cws_app/util/app_utils.dart';
 import 'package:floating_tabbar/lib.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -37,6 +39,7 @@ class _MarkVisitScreenState extends State<MarkVisitScreen> {
   late Position? _currentPosition;
   late List<CameraDescription> cameras;
   late CameraDescription frontCamera;
+  final PjpOutletController _pjpOutletController = Get.find();
 
   @override
   void initState() {
@@ -75,15 +78,30 @@ class _MarkVisitScreenState extends State<MarkVisitScreen> {
     }
   }
 
-  Future<void> markVisit() async {
-    AppUtils.showLoader();
-    AppUtils.snackBar("Visit marking in progress...",
-        backgroundColor: Colors.grey);
-    AppUtils.hideLoader();
+  Future<XFile?> compressImage(File file) async {
+    final targetPath = '${file.path}_compressed.jpg';
+    final result = await FlutterImageCompress.compressAndGetFile(
+      file.absolute.path,
+      targetPath,
+      quality: 60, // adjust quality 0–100
+    );
+    return result;
+  }
 
-    Get.back(result: true);
+  Future<void> markVisit() async {
+    final MainScreenController mainScreenController = Get.find();
+    // final CheckInController checkInController = Get.find();
+    // AppUtils.snackBar("Visit marking in progress...",
+    //     backgroundColor: Colors.grey);
+    // AppUtils.hideLoader();
+
+    // Get.back(result: true);
     try {
       final position = await AppUtils.getCurrentPosition();
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        AppUtils.showLoader();
+      });
       log({
         'pjp_id': widget.pjpId,
         'reason': reason,
@@ -109,16 +127,34 @@ class _MarkVisitScreenState extends State<MarkVisitScreen> {
         'long': position.longitude.toString(),
         'checkin_time': DateTime.now().toString()
       });
+
+      // File? imageToUpload = _image;
+      // if (_image != null) {
+      //   imageToUpload = (await compressImage(_image!)) as File?;
+      // }
+
+      // if (imageToUpload != null) {
+      //   request.files.add(
+      //     await http.MultipartFile.fromPath('image', imageToUpload.path),
+      //   );
+      // }
+
       if (_image != null) {
         request.files
             .add(await http.MultipartFile.fromPath('image', _image!.path));
       }
+
       request.headers.addAll(headers);
 
       http.StreamedResponse response = await request.send();
       final responseStr = await response.stream.bytesToString();
       log(responseStr);
       if (response.statusCode == 200) {
+        AppUtils.hideLoader();
+        Get.back(result: true);
+        _pjpOutletController.getOutlets();
+        mainScreenController.salesVisitCount();
+
         AppUtils.snackBar("Visit Marked Successfully",
             backgroundColor: Colors.green);
       } else {
@@ -131,14 +167,17 @@ class _MarkVisitScreenState extends State<MarkVisitScreen> {
 
   Future<void> manualMarkVisit() async {
     print("---------------manual visit-------------------");
-    AppUtils.showLoader();
-    AppUtils.snackBar("Visit marking in progress...",
-        backgroundColor: Colors.grey);
-    AppUtils.hideLoader();
+    final MainScreenController mainScreenController = Get.find();
 
-    Get.back(result: true);
+    // AppUtils.snackBar("Visit marking in progress...",
+    //     backgroundColor: Colors.grey);
+    // AppUtils.hideLoader();
+
     try {
       final position = await AppUtils.getCurrentPosition();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        AppUtils.showLoader();
+      });
       String userId = AppStorage.getUserId();
       log({
         'emp_id': userId,
@@ -169,9 +208,16 @@ class _MarkVisitScreenState extends State<MarkVisitScreen> {
       request.headers.addAll(headers);
 
       http.StreamedResponse response = await request.send();
+
       final responseStr = await response.stream.bytesToString();
+
       log(responseStr);
+
       if (response.statusCode == 200) {
+        AppUtils.hideLoader();
+        Get.back(result: true);
+        _pjpOutletController.getOutlets();
+        mainScreenController.salesVisitCount();
         AppUtils.snackBar("Visit Marked Successfully",
             backgroundColor: Colors.green);
       } else {
@@ -179,6 +225,8 @@ class _MarkVisitScreenState extends State<MarkVisitScreen> {
       }
     } catch (e) {
       AppUtils.snackBar("Failed to mark visit", backgroundColor: Colors.red);
+    } finally {
+      AppUtils.hideLoader();
     }
   }
 

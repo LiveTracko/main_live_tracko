@@ -216,277 +216,515 @@ class _AddAttendanceScreenState extends State<AddAttendanceScreen> {
     return PopScope(
         canPop: false,
         child: Scaffold(
-          backgroundColor: Colors.white,
-          appBar: AppBar(
-            elevation: 3,
-            automaticallyImplyLeading: false,
-            backgroundColor: appthemColor,
-            shape: const RoundedRectangleBorder(
-              borderRadius: BorderRadius.vertical(
-                bottom: Radius.circular(20),
+            resizeToAvoidBottomInset: true,
+            backgroundColor: Colors.white,
+            appBar: AppBar(
+              elevation: 3,
+              automaticallyImplyLeading: false,
+              backgroundColor: appthemColor,
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.vertical(
+                  bottom: Radius.circular(20),
+                ),
+              ),
+              actions: [
+                IconButton(
+                    onPressed: () {
+                      Get.defaultDialog(
+                        barrierDismissible: false,
+                        onWillPop: () async {
+                          await AppStorage.clearAll();
+                          Get.offAll(() => CustomerLoginScreen());
+                          return true;
+                        },
+                        title: "Have a nice day!",
+                        content: Column(
+                          children: [
+                            Lottie.asset('assets/Animations/bye_smile.json',
+                                height: 100, width: 100),
+                          ],
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () async {
+                              await AppStorage.clearAll();
+                              Get.offAll(() => CustomerLoginScreen());
+                            },
+                            child: Text('Close'),
+                          ),
+                        ],
+                      );
+                    },
+                    icon: Icon(
+                      Icons.logout,
+                      color: Colors.white,
+                    ))
+              ],
+              title: const Text('Attendance',
+                  style: TextStyle(color: Colors.white, fontSize: 20)),
+            ),
+            bottomSheet: Container(
+              margin: const EdgeInsets.only(
+                bottom: 20,
+              ),
+              color: Colors.white,
+              child: Row(
+                children: [
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () {
+                        //Get.back();
+
+                        if (_selfie == null) {
+                          AppUtils.snackBar('please capture selfie');
+                        } else if (lat.value == 0.0 || lng.value == 0.0) {
+                          AppUtils.snackBar('Refresh the current location');
+                        } else {
+                          presentAttendance(context, "");
+                        }
+                        // showDialog(context: context, builder: (context) => presentDialog());
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 14, horizontal: 30),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              Colors.green.shade400,
+                              Colors.green.shade600
+                            ],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          borderRadius: BorderRadius.circular(15),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.green.withOpacity(0.4),
+                              blurRadius: 10,
+                              offset: const Offset(0, 5),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: const [
+                            Icon(Icons.check_circle,
+                                color: Colors.white, size: 22),
+                            SizedBox(width: 10),
+                            Text(
+                              "PRESENT",
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 1,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      //  Container(
+                      //   padding: const EdgeInsets.symmetric(vertical: 10),
+                      //   // height: 50,
+                      //   // color: Colors.green.shade500,
+                      //   decoration: BoxDecoration(
+                      //     color: Colors.green.shade500,
+                      //     borderRadius: BorderRadius.circular(15),
+                      //   ),
+                      //   child: Row(
+                      //     mainAxisAlignment: MainAxisAlignment.center,
+                      //     children: [
+                      //       const Text("PRESENT",
+                      //           style:
+                      //               TextStyle(color: Colors.white, fontSize: 16)),
+                      //       10.widthBox,
+                      //       const Icon(Icons.check, color: Colors.white),
+                      //     ],
+                      //   ),
+                      // ),
+                    ),
+                  ),
+                  const SizedBox(width: 15),
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () {
+                        //   Get.back();
+                        showDialog(
+                            context: context,
+                            builder: (context) => absentDialog());
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 14, horizontal: 30),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [Colors.red.shade400, Colors.red.shade600],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          borderRadius: BorderRadius.circular(15),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.green.withOpacity(0.4),
+                              blurRadius: 10,
+                              offset: const Offset(0, 5),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            CircleAvatar(
+                              radius: 10,
+                              backgroundColor: Colors.white,
+                              child: const Icon(
+                                Icons.close,
+                                color: Colors.red,
+                                size: 18,
+                              ),
+                            ),
+                            SizedBox(width: 10),
+                            const Text("ABSENT",
+                                style: TextStyle(
+                                    color: Colors.white, fontSize: 16)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                ],
               ),
             ),
-            actions: [
-              IconButton(
-                  onPressed: () {
-                    Get.defaultDialog(
-                      barrierDismissible: false,
-                      onWillPop: () async {
-                        await AppStorage.clearAll();
-                        Get.offAll(() => CustomerLoginScreen());
-                        return true;
-                      },
-                      title: "Have a nice day!",
-                      content: Column(
-                        children: [
-                          Lottie.asset('assets/Animations/bye_smile.json',
-                              height: 100, width: 100),
-                        ],
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () async {
-                            await AppStorage.clearAll();
-                            Get.offAll(() => CustomerLoginScreen());
-                          },
-                          child: Text('Close'),
-                        ),
-                      ],
-                    );
-                  },
-                  icon: Icon(
-                    Icons.logout,
-                    color: Colors.white,
-                  ))
-            ],
-            title: const Text('Attendance',
-                style: TextStyle(color: Colors.white, fontSize: 20)),
-          ),
-          bottomSheet: Container(
-            margin: const EdgeInsets.only(
-              bottom: 20,
-            ),
-            color: Colors.white,
-            child: Row(
-              children: [
-                const SizedBox(width: 10),
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () {
-                      //Get.back();
-
-                      if (_selfie == null) {
-                        AppUtils.snackBar('please capture selfie');
-                      } else if (lat.value == 0.0 || lng.value == 0.0) {
-                        AppUtils.snackBar('Refresh the current location');
-                      } else {
-                        presentAttendance(context, "");
-                      }
-                      // showDialog(context: context, builder: (context) => presentDialog());
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      // height: 50,
-                      // color: Colors.green.shade500,
-                      decoration: BoxDecoration(
-                        color: Colors.green.shade500,
-                        borderRadius: BorderRadius.circular(15),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Text("PRESENT",
-                              style:
-                                  TextStyle(color: Colors.white, fontSize: 16)),
-                          10.widthBox,
-                          const Icon(Icons.check, color: Colors.white),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 15),
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () {
-                      //   Get.back();
-                      showDialog(
-                          context: context,
-                          builder: (context) => absentDialog());
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      // height: 50,
-                      // color: Colors.red.shade700,
-                      decoration: BoxDecoration(
-                        color: Colors.red.shade700,
-                        borderRadius: BorderRadius.circular(15),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Text("ABSENT",
-                              style:
-                                  TextStyle(color: Colors.white, fontSize: 16)),
-                          10.widthBox,
-                          const Icon(Icons.close, color: Colors.white),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-              ],
-            ),
-          ),
-          body: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // User Info Section
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+            body: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Text(
-                          userDetails.name.toString().capitalize ?? '',
-                          style: const TextStyle(
-                            color: Colors.black,
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
+                    // 👤 User Info Section
+                    Center(
+                      child: Column(
+                        children: [
+                          Text(
+                            userDetails.name.toString().capitalize ?? '',
+                            style: const TextStyle(
+                              color: Colors.black,
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            "User ID: ${userDetails.employeeCode}",
+                            style: const TextStyle(
+                              color: Colors.black54,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    const Divider(thickness: 1.5),
+
+                    // 🏠 Address
+                    const SizedBox(height: 10),
+                    _buildDetailRow(
+                      "Address",
+                      HtmlWidget(userDetails.address.toString()),
+                    ),
+                    const Divider(color: Colors.black12),
+                    const SizedBox(height: 10),
+
+                    // 📞 Phone
+                    _buildDetailRow(
+                        "Phone", Text(userDetails.mobile.toString())),
+                    const Divider(color: Colors.black12),
+                    const SizedBox(height: 20),
+
+                    // 📸 Capture Selfie Button
+                    if (_selfie != null)
+                      Center(
+                        child: ClipOval(
+                          child: SizedBox(
+                            width: MediaQuery.of(context).size.width * 0.5,
+                            height: MediaQuery.of(context).size.height * 0.25,
+                            child: FittedBox(
+                              fit: BoxFit.cover,
+                              child: Image.file(_selfie!),
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 5),
-                        Text(
-                          "User ID: ${userDetails.employeeCode}",
-                          style: const TextStyle(
-                            color: Colors.black,
-                            fontSize: 16,
+                      ),
+
+                    const SizedBox(height: 20),
+
+                    // 🎯 Capture Button — consistent design
+                    Center(
+                      child: GestureDetector(
+                        onTap: _captureSelfie,
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 14, horizontal: 32),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                appthemColor.withOpacity(0.9),
+                                appthemColor,
+                              ],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                            borderRadius: BorderRadius.circular(12),
+                            boxShadow: [
+                              BoxShadow(
+                                color: appthemColor.withOpacity(0.4),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.camera_alt, color: Colors.white),
+                              const SizedBox(width: 10),
+                              Text(
+                                _selfie != null
+                                    ? "Capture Again"
+                                    : "Capture Selfie",
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: 0.5,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 30),
+
+                    // 📍 Location Info
+                    Center(
+                      child: Column(
+                        children: [
+                          Text(
+                            "Current Location",
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: appthemColor,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Column(
+                                children: [
+                                  Row(
+                                    children: [
+                                      const Icon(Icons.location_on,
+                                          color: Colors.red),
+                                      const SizedBox(width: 8),
+                                      Obx(() => Text(
+                                            'Lat: ${lat.value}',
+                                            style: const TextStyle(
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          )),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Row(
+                                    children: [
+                                      const Icon(Icons.location_on,
+                                          color: Colors.red),
+                                      const SizedBox(width: 8),
+                                      Obx(() => Text(
+                                            'Lng: ${lng.value}',
+                                            style: const TextStyle(
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          )),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                              IconButton(
+                                icon: const Icon(Icons.refresh,
+                                    color: Colors.blueGrey),
+                                onPressed: getLocation,
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
-                Divider(
-                  thickness: 2,
-                ),
-                SizedBox(
-                  height: 10,
-                ),
-                // Address Section
-                _buildDetailRow(
-                    "Address", HtmlWidget(userDetails.address.toString())),
-                const Divider(color: Colors.black12),
-                const SizedBox(height: 10),
+              ),
+            )
 
-                // Phone Section
-                _buildDetailRow("Phone", Text(userDetails.mobile.toString())),
-                const Divider(color: Colors.black12),
-                const SizedBox(height: 10),
+            //  Padding(
+            //   padding: const EdgeInsets.all(16.0),
+            //   child: Column(
+            //     crossAxisAlignment: CrossAxisAlignment.start,
+            //     children: [
+            //       // User Info Section
+            //       Row(
+            //         mainAxisAlignment: MainAxisAlignment.center,
+            //         children: [
+            //           Column(
+            //             crossAxisAlignment: CrossAxisAlignment.center,
+            //             children: [
+            //               Text(
+            //                 userDetails.name.toString().capitalize ?? '',
+            //                 style: const TextStyle(
+            //                   color: Colors.black,
+            //                   fontSize: 18,
+            //                   fontWeight: FontWeight.bold,
+            //                 ),
+            //               ),
+            //               const SizedBox(height: 5),
+            //               Text(
+            //                 "User ID: ${userDetails.employeeCode}",
+            //                 style: const TextStyle(
+            //                   color: Colors.black,
+            //                   fontSize: 16,
+            //                 ),
+            //               ),
+            //             ],
+            //           ),
+            //         ],
+            //       ),
+            //       Divider(
+            //         thickness: 2,
+            //       ),
+            //       SizedBox(
+            //         height: 10,
+            //       ),
+            //       // Address Section
+            //       _buildDetailRow(
+            //           "Address", HtmlWidget(userDetails.address.toString())),
+            //       const Divider(color: Colors.black12),
+            //       const SizedBox(height: 10),
 
-                // Email Section
-                // _buildDetailRow("Email", Text(userDetails.email.toString())),
-                // const Divider(color: Colors.black12),
-                // const SizedBox(height: 20),
+            //       // Phone Section
+            //       _buildDetailRow("Phone", Text(userDetails.mobile.toString())),
+            //       const Divider(color: Colors.black12),
+            //       const SizedBox(height: 10),
 
-                // Capture Selfie Button
+            //       // Email Section
+            //       // _buildDetailRow("Email", Text(userDetails.email.toString())),
+            //       // const Divider(color: Colors.black12),
+            //       // const SizedBox(height: 20),
 
-                const SizedBox(height: 20),
+            //       // Capture Selfie Button
 
-                // Display Captured Selfie
-                if (_selfie != null)
-                  Center(
-                      child: ClipOval(
-                    child: SizedBox(
-                      width: MediaQuery.of(context).size.width *
-                          0.5, // Diameter of the CircleAvatar
-                      height: MediaQuery.of(context).size.height *
-                          0.25, // Diameter of the CircleAvatar
-                      child: FittedBox(
-                        fit: BoxFit.cover,
-                        child: Image.file(_selfie!),
-                      ),
-                    ),
-                  )),
-                SizedBox(
-                  height: 20,
-                ),
-                Center(
-                  child: GestureDetector(
-                    onTap: _captureSelfie,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 12, horizontal: 24),
-                      decoration: BoxDecoration(
-                        color: appthemColor,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        _selfie != null ? "Capture Again" : 'Capture Selfie',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                SizedBox(
-                  height: 20,
-                ),
-                Container(
-                    child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Column(
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.location_searching, color: Colors.red),
-                            SizedBox(width: 8.0),
-                            Obx(() => Text(
-                                  'Lat: ${lat.value}',
-                                  style: TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.bold),
-                                )),
-                            SizedBox(width: 8.0),
-                          ],
-                        ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.location_searching, color: Colors.red),
-                            SizedBox(width: 8.0),
-                            Obx(() => Text(
-                                  'Lng: ${lng.value}',
-                                  style: TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.bold),
-                                )),
-                            SizedBox(width: 8.0),
-                          ],
-                        ),
-                      ],
-                    ),
-                    IconButton(
-                      icon: Icon(Icons.refresh),
-                      onPressed: () {
-                        getLocation();
-                      },
-                    ),
-                  ],
-                ))
-              ],
-            ),
-          ),
-        ));
+            //       const SizedBox(height: 20),
+
+            //       // Display Captured Selfie
+            //       if (_selfie != null)
+            //         Center(
+            //             child: ClipOval(
+            //           child: SizedBox(
+            //             width: MediaQuery.of(context).size.width *
+            //                 0.5, // Diameter of the CircleAvatar
+            //             height: MediaQuery.of(context).size.height *
+            //                 0.25, // Diameter of the CircleAvatar
+            //             child: FittedBox(
+            //               fit: BoxFit.cover,
+            //               child: Image.file(_selfie!),
+            //             ),
+            //           ),
+            //         )),
+            //       SizedBox(
+            //         height: 20,
+            //       ),
+            //       Center(
+            //         child: GestureDetector(
+            //           onTap: _captureSelfie,
+            //           child: Container(
+            //             padding: const EdgeInsets.symmetric(
+            //                 vertical: 12, horizontal: 24),
+            //             decoration: BoxDecoration(
+            //               color: appthemColor,
+            //               borderRadius: BorderRadius.circular(8),
+            //             ),
+            //             child: Text(
+            //               _selfie != null ? "Capture Again" : 'Capture Selfie',
+            //               style: TextStyle(
+            //                 color: Colors.white,
+            //                 fontSize: 16,
+            //                 fontWeight: FontWeight.bold,
+            //               ),
+            //             ),
+            //           ),
+            //         ),
+            //       ),
+            //       SizedBox(
+            //         height: 20,
+            //       ),
+            //       Container(
+            //           child: Row(
+            //         mainAxisAlignment: MainAxisAlignment.center,
+            //         children: [
+            //           Column(
+            //             children: [
+            //               Row(
+            //                 mainAxisAlignment: MainAxisAlignment.center,
+            //                 children: [
+            //                   Icon(Icons.location_searching, color: Colors.red),
+            //                   SizedBox(width: 8.0),
+            //                   Obx(() => Text(
+            //                         'Lat: ${lat.value}',
+            //                         style: TextStyle(
+            //                             fontSize: 18,
+            //                             fontWeight: FontWeight.bold),
+            //                       )),
+            //                   SizedBox(width: 8.0),
+            //                 ],
+            //               ),
+            //               Row(
+            //                 mainAxisAlignment: MainAxisAlignment.center,
+            //                 children: [
+            //                   Icon(Icons.location_searching, color: Colors.red),
+            //                   SizedBox(width: 8.0),
+            //                   Obx(() => Text(
+            //                         'Lng: ${lng.value}',
+            //                         style: TextStyle(
+            //                             fontSize: 18,
+            //                             fontWeight: FontWeight.bold),
+            //                       )),
+            //                   SizedBox(width: 8.0),
+            //                 ],
+            //               ),
+            //             ],
+            //           ),
+            //           IconButton(
+            //             icon: Icon(Icons.refresh),
+            //             onPressed: () {
+            //               getLocation();
+            //             },
+            //           ),
+            //         ],
+            //       ))
+            //     ],
+            //   ),
+            // ),
+            ));
   }
 
   Widget _buildDetailRow(String title, Widget detail) {

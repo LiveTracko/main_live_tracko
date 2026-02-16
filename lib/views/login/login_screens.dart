@@ -1,5 +1,6 @@
 import 'package:cws_app/widgets/welcomeButton_widget.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:sizer/sizer.dart';
@@ -20,142 +21,140 @@ class CustomerLoginScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Scaffold(
-        resizeToAvoidBottomInset: true,
-        body: Form(
-          key: _loginController.loginform,
-          autovalidateMode: AutovalidateMode.onUserInteraction,
-          child: Column(
-            children: [
-              /// Fixed Logo
-              5.h.heightBox,
-              Center(
-                child: Image.asset(
-                  "assets/main_logo.jpg",
-                  width: MediaQuery.of(context).size.width * 0.6,
-                ),
-              ),
-              2.h.heightBox,
+    return Scaffold(
+      body: Form(
+        key: _loginController.loginform,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
+        child: Column(
+          children: [
+            /// Fixed Logo
+            7.h.heightBox,
 
-              /// Scrollable Form Section
-              Expanded(
-                child: SingleChildScrollView(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  physics: const BouncingScrollPhysics(),
-                  child: Column(
-                    children: [
-                      /// Mobile Number
-                      TextFormField(
-                        controller: _loginController.username,
-                        keyboardType: TextInputType.number,
-                        maxLength: 10,
-                        validator: (value) {
-                          if (value == '') return 'Please enter Mobile No';
-                          return null;
-                        },
-                        decoration: const InputDecoration(
-                          hintText: 'Mobile Number',
-                          prefixIcon: Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 8),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text('🇮🇳 +91',
-                                    style: TextStyle(fontSize: 16)),
-                              ],
-                            ),
+            Center(
+              child: Image.asset(
+                "assets/app_logo.png",
+                width: MediaQuery.of(context).size.width * 0.65,
+              ),
+            ),
+
+            3.h.heightBox,
+
+            /// Scrollable Form Section
+            Expanded(
+              child: SingleChildScrollView(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                physics: const BouncingScrollPhysics(),
+                child: Column(
+                  children: [
+                    /// Mobile Number
+                    TextFormField(
+                      controller: _loginController.username,
+                      keyboardType: TextInputType.number,
+                      maxLength: 10,
+                      validator: (value) {
+                        if (value == '') return 'Please enter Mobile No';
+                        return null;
+                      },
+                      decoration: const InputDecoration(
+                        hintText: 'Mobile Number',
+                        prefixIcon: Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 8),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text('🇮🇳 +91', style: TextStyle(fontSize: 16)),
+                            ],
                           ),
-                          border: OutlineInputBorder(),
+                        ),
+                        border: OutlineInputBorder(),
+                      ),
+                    ).pSymmetric(h: 4.w),
+
+                    2.h.heightBox,
+
+                    /// Password
+                    Obx(
+                      () => TextFormField(
+                        controller: _loginController.password,
+                        obscureText: !showPass.value,
+                        validator: _loginController.validatepassword,
+                        decoration: InputDecoration(
+                          hintText: 'Password',
+                          suffixIcon: IconButton(
+                            icon: Icon(
+                              showPass.value
+                                  ? Icons.visibility_off
+                                  : Icons.visibility,
+                            ),
+                            onPressed: () => showPass.value = !showPass.value,
+                          ),
+                          border: const OutlineInputBorder(),
                         ),
                       ).pSymmetric(h: 4.w),
+                    ),
 
-                      2.h.heightBox,
+                    3.h.heightBox,
 
-                      /// Password
-                      Obx(
-                        () => TextFormField(
-                          controller: _loginController.password,
-                          obscureText: !showPass.value,
-                          validator: _loginController.validatepassword,
-                          decoration: InputDecoration(
-                            hintText: 'Password',
-                            suffixIcon: IconButton(
-                              icon: Icon(
-                                showPass.value
-                                    ? Icons.visibility_off
-                                    : Icons.visibility,
-                              ),
-                              onPressed: () => showPass.value = !showPass.value,
-                            ),
-                            border: const OutlineInputBorder(),
-                          ),
-                        ).pSymmetric(h: 4.w),
+                    /// Sign In Button
+                    Obx(
+                      () => WelcomeButtonWidget(
+                        isloading: _loginController.isLoading.value,
+                        btnText: "SIGN IN",
+                        ontap: () => _loginController.checkLogin(),
                       ),
+                    ),
 
-                      3.h.heightBox,
+                    2.h.heightBox,
 
-                      /// Sign In Button
-                      Obx(
-                        () => WelcomeButtonWidget(
-                          isloading: _loginController.isLoading.value,
-                          btnText: "SIGN IN",
-                          ontap: () => _loginController.checkLogin(),
+                    /// Forgot Password
+                    InkWell(
+                      onTap: () {
+                        Get.dialog(AlertDialog(
+                          title: const Center(child: Text('Alert')),
+                          content: const Text(
+                            'Please contact your Manager for Assistant',
+                            textAlign: TextAlign.center,
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Get.back(),
+                              child: const Text('Ok'),
+                            )
+                          ],
+                        ));
+                      },
+                      child: Text(
+                        "Forget Password?",
+                        style: GoogleFonts.poppins(
+                          fontWeight: FontWeight.w500,
+                          color: const Color.fromARGB(255, 0, 5, 69),
                         ),
                       ),
+                    ).px12(),
 
-                      2.h.heightBox,
-
-                      /// Forgot Password
-                      InkWell(
-                        onTap: () {
-                          Get.dialog(AlertDialog(
-                            title: const Center(child: Text('Alert')),
-                            content: const Text(
-                              'Please contact your Manager for Assistant',
-                              textAlign: TextAlign.center,
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Get.back(),
-                                child: const Text('Ok'),
-                              )
-                            ],
-                          ));
-                        },
-                        child: Text(
-                          "Forget Password?",
-                          style: GoogleFonts.poppins(
-                            fontWeight: FontWeight.w500,
-                            color: const Color.fromARGB(255, 0, 5, 69),
-                          ),
-                        ),
-                      ).px12(),
-
-                      5.h.heightBox,
-                    ],
-                  ),
+                    5.h.heightBox,
+                  ],
                 ),
-              ),
-            ],
-          ),
-        ),
-
-        /// Bottom site link
-        bottomNavigationBar: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Center(
-              child: TextButton(
-                onPressed: () {
-                  _launchUrl('http://livetracko.com/');
-                },
-                child: const Text('www.livetracko.com'),
               ),
             ),
           ],
         ),
+      ),
+
+      /// Bottom site link
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Center(
+            child: TextButton(
+              onPressed: () {
+                _launchUrl('http://livetracko.com/');
+              },
+              child: const Text('www.livetracko.com'),
+            ),
+          ),
+        ],
       ),
     );
   }

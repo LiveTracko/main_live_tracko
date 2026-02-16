@@ -175,6 +175,16 @@ class _AddOutletScreenState extends State<AddOutletScreen> {
                         label: 'Business Name',
                         controller: businessNameController,
                         readOnly: widget.isView,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'This field is required';
+                          }
+                          final textRegex = RegExp(r'^[a-zA-Z\s]+$');
+                          if (!textRegex.hasMatch(value)) {
+                            return 'Enter a valid text (letters only)';
+                          }
+                          return null;
+                        },
                       ),
 
                       // Mobile Number Field
@@ -269,7 +279,10 @@ class _AddOutletScreenState extends State<AddOutletScreen> {
                                       child: CircularProgressIndicator(
                                           color: Colors.white, strokeWidth: 2),
                                     )
-                                  : const Icon(Icons.check_circle_outline),
+                                  : const Icon(
+                                      Icons.check_circle_outline,
+                                      color: Colors.white,
+                                    ),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: appthemColor,
                                 minimumSize: const Size.fromHeight(50),
@@ -290,7 +303,9 @@ class _AddOutletScreenState extends State<AddOutletScreen> {
                               label: Text(
                                 '${widget.isEdit ? 'Update' : 'Add'} Outlet',
                                 style: const TextStyle(
-                                    fontSize: 16, fontWeight: FontWeight.bold),
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold),
                               ),
                             )),
                     ],
@@ -316,35 +331,39 @@ class _AddOutletScreenState extends State<AddOutletScreen> {
   }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
-      child: Material(
-        elevation: 1,
-        borderRadius: BorderRadius.circular(10),
-        child: TextFormField(
-          controller: controller,
-          readOnly: readOnly,
-          keyboardType: keyboardType,
-          maxLength: maxLength,
-          minLines: minLines,
-          maxLines: maxLines,
-          validator: validator,
-          decoration: InputDecoration(
-            labelText: label,
-            filled: true,
-            fillColor: Colors.white,
-            counterText: '',
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: BorderSide(color: Colors.grey.shade400),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: BorderSide(color: appthemColor, width: 1.5),
-            ),
+      child: TextFormField(
+        controller: controller,
+        readOnly: readOnly,
+        keyboardType: keyboardType,
+        maxLength: maxLength,
+        minLines: minLines,
+        maxLines: maxLines,
+        validator: validator,
+        decoration: InputDecoration(
+          labelText: label,
+          filled: true,
+          fillColor: Colors.white,
+          counterText: '',
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: BorderSide(color: appthemColor, width: 1.5),
+          ),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: BorderSide(color: Colors.grey.shade400),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: BorderSide(color: appthemColor, width: 1.5),
+          ),
+          errorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: BorderSide(color: errorColor, width: 1.5),
           ),
         ),
       ),
     );
   }
-
 }

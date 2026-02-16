@@ -106,7 +106,8 @@ class LoginController extends GetxController {
           UserServices.instance.init();
           Get.offAll(() => const MainScreen());
         } else if (response.statusCode == 400) {
-          AppUtils.snackBar('${jsonDecode(res)['message']['status']}');
+          AppUtils.snackBar('${jsonDecode(res)['message']}');
+          // AppUtils.snackBar('${jsonDecode(res)['message']['status']}');
         } else {
           AppUtils.snackBar('${jsonDecode(res)['message']}');
         }

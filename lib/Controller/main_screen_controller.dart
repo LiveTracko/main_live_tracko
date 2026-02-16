@@ -12,10 +12,8 @@ class MainScreenController extends GetxController {
   RxString appVersion = '1.0.0'.obs;
   RxString target = '0.00'.obs;
   RxString dailySales = '0.00'.obs;
-  RxString salesVisit = '0.00'.obs;
+  RxString salesVisit = '0'.obs;
   RxString logo = ''.obs;
-
-  RxInt notificationCount = 0.obs;
 
   Future<void> getAppInfo() async {
     PackageInfo packageInfo = await PackageInfo.fromPlatform();
@@ -54,7 +52,9 @@ class MainScreenController extends GetxController {
       final data = jsonDecode(response.body);
       salesVisit.value = (data['sales_visit_count'] ?? "0").toString();
     } else if (response.statusCode == 500) {
-      salesVisit.value = "0.00";
+      salesVisit.value = "0";
+    } else if (response.statusCode == 204) {
+      salesVisit.value = "0";
     } else {
       AppUtils.snackBar("Sales visit count not found, Please try again later.",
           backgroundColor: Colors.red.shade500);
