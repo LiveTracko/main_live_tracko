@@ -34,8 +34,8 @@ void main() async {
   FlutterNativeSplash.remove(); // hides default splash
 
   // staticData.baseUrl = "https://livetracko.com/cosmic/api/index.php/";
-  staticData.baseUrl = "https://livetracko.com/cosmic/api/index.php/";
-  staticData.comapanyName =  "demo";
+  staticData.baseUrl = "https://livetracko.com/demo/api/index.php/";
+  staticData.comapanyName = "demo";
   //"cosmic";
 
   SystemChrome.setPreferredOrientations(

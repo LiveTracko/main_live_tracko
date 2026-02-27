@@ -51,7 +51,7 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   String logo = "";
-  late LocationService _locationService;
+  LocationService? _locationService;
   final InAppReview inAppReview = InAppReview.instance;
   NotificationController notificationController =
       Get.put(NotificationController());
@@ -60,7 +60,6 @@ class _MainScreenState extends State<MainScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await notificationController.getNotifications();
       await checkAttendance();
       showGreetDialogOncePerDay();
       // AppUtils.greetDialogue();
@@ -70,6 +69,7 @@ class _MainScreenState extends State<MainScreen> {
       await checkLocationPermission();
       mainScreenController.getAppInfo();
       getAttendance();
+      await notificationController.getNotifications();
     });
   }
 
@@ -89,7 +89,7 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   void dispose() {
-    _locationService.stopLocationUpdates();
+    _locationService?.stopLocationUpdates();
     super.dispose();
   }
 
@@ -118,8 +118,8 @@ class _MainScreenState extends State<MainScreen> {
       }
     }
 
-    _locationService = LocationService(userId); // Pass employee ID here
-    _locationService.startLocationUpdates();
+    _locationService = LocationService(userId);
+    _locationService?.startLocationUpdates();
   }
 
   Future<void> checkAttendance() async {

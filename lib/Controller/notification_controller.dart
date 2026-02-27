@@ -19,7 +19,7 @@ class NotificationController extends GetxController {
       var data = jsonDecode(response.body);
 
       notificationList =
-          (data["notification_list"] ?? []).reversed.toList(); // Reversed here
+          (data["notification_list"] ?? []).reversed.toList();  
 
       notificationCount.value = notificationList.length;
     } else {
