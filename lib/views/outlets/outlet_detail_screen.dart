@@ -26,11 +26,40 @@ class OutletDetailsScreen extends StatefulWidget {
 }
 
 class _OutletDetailsScreenState extends State<OutletDetailsScreen> {
-  RxBool isLoading = false.obs;
+  RxBool isCheckingOut = false.obs;
+
+  // FIX: Use Get.put() instead of Get.find()
+  late final CheckInController checkInController;
+
+  @override
+  void initState() {
+    super.initState();
+
+    // Initialize controller here
+    checkInController = Get.put(CheckInController());
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (widget.checkVisit) {
+        checkInController.markVisitCheck(widget.outlet["id"]);
+      }
+      if (widget.checkVisit) {
+        checkInController.checkIn(widget.outlet["id"]);
+      } else {
+        checkInController.manuallyCheckIn(widget.outlet['id']);
+      }
+      checkInController.startCheckInTimer(
+          widget.checkVisit, widget.outlet["id"]);
+      checkInController
+          .getOutletSales(widget.outlet['outlet_id'] ?? widget.outlet['id']);
+    });
+  }
 
   Future<void> checkOut(String pjpId) async {
+    // Prevent multiple checkout requests
+    if (isCheckingOut.value) return;
+
     var outletId = pjpId;
-    isLoading.value = true;
+    isCheckingOut.value = true;
 
     var body = {"pjpid": outletId, 'checkout_time': DateTime.now().toString()};
 
@@ -45,25 +74,7 @@ class _OutletDetailsScreenState extends State<OutletDetailsScreen> {
       print('data $data');
       Get.back();
     }
-    isLoading.value = false;
-  }
-
-  final CheckInController checkInController = Get.put(CheckInController());
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.checkVisit) {
-      checkInController.markVisitCheck(widget.outlet["id"]);
-    }
-    if (widget.checkVisit) {
-      checkInController.checkIn(widget.outlet["id"]);
-    } else {
-      checkInController.manuallyCheckIn(widget.outlet['id']);
-    }
-    checkInController.startCheckInTimer(widget.checkVisit, widget.outlet["id"]);
-    checkInController
-        .getOutletSales(widget.outlet['outlet_id'] ?? widget.outlet['id']);
+    isCheckingOut.value = false;
   }
 
   @override
@@ -107,7 +118,6 @@ class _OutletDetailsScreenState extends State<OutletDetailsScreen> {
                                 fontSize: 22,
                                 fontWeight: FontWeight.bold)),
                       )
-                      // Text('NA', style: TextStyle(color: Colors.white70)),
                     ],
                   ),
                   Container(
@@ -245,46 +255,42 @@ class _OutletDetailsScreenState extends State<OutletDetailsScreen> {
                   ),
                   Obx(
                     () => InkWell(
-                      onTap: () async {
-                        final bool? result = await Get.to(() => MarkVisitScreen(
-                              outletId: widget.checkVisit
-                                  ? widget.outlet["id"]
-                                  : widget.outlet['outlet_id'],
-                              pjpId: widget.outlet["id"],
-                              manualVisit: widget.checkVisit ? false : true,
-                            ));
+                      onTap: (checkInController.isCheckIn.value ||
+                              checkInController.isCheckOutDone.value)
+                          ? null
+                          : () async {
+                              // Prevent multiple taps
+                              if (checkInController.isLoading.value) return;
 
-                        if (result == true) {
-                          if (widget.checkVisit) {
-                            checkInController.checkIn(widget.outlet["id"]);
-                          } else {
-                            checkInController
-                                .manuallyCheckIn(widget.outlet['id']);
-                          }
-                        }
-                        // else {
-                        //   if (widget.checkVisit) {
-                        //     checkInController.checkIn(widget.outlet["id"]);
-                        //   } else {
-                        //     checkInController
-                        //         .manuallyCheckIn(widget.outlet['id']);
-                        //   }
-                        // }
-                        // if (widget.checkVisit) {
-                        //   checkInController.checkIn(widget.outlet["id"]);
-                        // } else {
-                        //   checkInController
-                        //       .manuallyCheckIn(widget.outlet['id']);
-                        // }
-                        // if (widget.checkVisit) {
-                        //   checkInController.markVisitCheck(widget.outlet["id"]);
-                        // }
-                      },
+                              checkInController.isLoading.value = true;
+                              final bool? result =
+                                  await Get.to(() => MarkVisitScreen(
+                                        outletId: widget.checkVisit
+                                            ? widget.outlet["id"]
+                                            : widget.outlet['outlet_id'],
+                                        pjpId: widget.outlet["id"],
+                                        manualVisit:
+                                            widget.checkVisit ? false : true,
+                                      ));
+
+                              if (result == true) {
+                                if (widget.checkVisit) {
+                                  checkInController
+                                      .checkIn(widget.outlet["id"]);
+                                } else {
+                                  checkInController
+                                      .manuallyCheckIn(widget.outlet['id']);
+                                }
+                              }
+                              checkInController.isLoading.value = false;
+                            },
                       child: Container(
                         decoration: BoxDecoration(
                           color: checkInController.isCheckIn.value
                               ? const Color(0xAA008001)
-                              : appthemColor,
+                              : (checkInController.isCheckOutDone.value
+                                  ? Colors.grey
+                                  : appthemColor),
                           borderRadius: BorderRadius.circular(50.0),
                         ),
                         width: MediaQuery.of(context).size.width * 0.4,
@@ -292,12 +298,23 @@ class _OutletDetailsScreenState extends State<OutletDetailsScreen> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 20, vertical: 10),
                           child: Center(
-                            child: Text(
-                                checkInController.isCheckIn.value
-                                    ? "Checked in"
-                                    : "  Check In",
-                                style: const TextStyle(
-                                    color: Colors.white, fontSize: 16)),
+                            child: checkInController.isLoading.value
+                                ? const SizedBox(
+                                    height: 20,
+                                    width: 20,
+                                    child: CircularProgressIndicator(
+                                      color: Colors.white,
+                                      strokeWidth: 2,
+                                    ))
+                                : Text(
+                                    checkInController.isCheckIn.value
+                                        ? "Checked In"
+                                        : (checkInController
+                                                .isCheckOutDone.value
+                                            ? "Checked Out"
+                                            : "Check In"),
+                                    style: const TextStyle(
+                                        color: Colors.white, fontSize: 16)),
                           ),
                         ),
                       ),
@@ -312,48 +329,53 @@ class _OutletDetailsScreenState extends State<OutletDetailsScreen> {
                     const Text("Check Out Time",
                         style: TextStyle(color: Colors.black, fontSize: 14)),
                     const SizedBox(height: 5),
-                    Text(checkInController.checkOutTime.value.toString(),
-                        style: TextStyle(
+                    Text(checkInController.checkOutTime.value,
+                        style: const TextStyle(
                             color: appthemColor,
                             fontSize: 16,
                             fontWeight: FontWeight.bold)),
                     InkWell(
-                      onTap: !checkInController.isCheckIn.value
+                      onTap: (!checkInController.isCheckIn.value ||
+                              checkInController.isCheckOutDone.value ||
+                              isCheckingOut.value)
                           ? null
-                          : checkInController.isCheckOutDone.value
-                              ? null
-                              : () async {
-                                  if (widget.checkVisit) {
-                                    checkOut(widget.outlet["id"]);
-                                  } else {
-                                    checkOut(
-                                        checkInController.pjpId.toString());
-                                  }
-                                },
+                          : () async {
+                              if (widget.checkVisit) {
+                                await checkOut(widget.outlet["id"]);
+                              } else {
+                                await checkOut(checkInController.pjpId.value);
+                              }
+                            },
                       child: Container(
                         width: MediaQuery.of(context).size.width * 0.4,
                         decoration: BoxDecoration(
                           color: checkInController.isCheckOutDone.value
                               ? const Color(0xAA008001)
-                              : checkInController.isCheckIn.value
+                              : (checkInController.isCheckIn.value &&
+                                      !isCheckingOut.value
                                   ? appthemColor
-                                  : Colors.grey,
+                                  : Colors.grey),
                           borderRadius: BorderRadius.circular(50.0),
                         ),
                         padding: const EdgeInsets.symmetric(
                             horizontal: 20, vertical: 10),
-                        child: Obx(() => Center(
-                              child: isLoading.value
-                                  ? const Center(
-                                      child: CircularProgressIndicator())
-                                  : Text(
-                                      checkInController.isCheckOutDone.value
-                                          ? "Checked Out"
-                                          : "Check Out",
-                                      style: TextStyle(
-                                          color: Colors.white, fontSize: 16),
-                                    ),
-                            )),
+                        child: Center(
+                          child: isCheckingOut.value
+                              ? const SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2,
+                                  ))
+                              : Text(
+                                  checkInController.isCheckOutDone.value
+                                      ? "Checked Out"
+                                      : "Check Out",
+                                  style: const TextStyle(
+                                      color: Colors.white, fontSize: 16),
+                                ),
+                        ),
                       ),
                     ),
                   ],
@@ -375,121 +397,135 @@ class _OutletDetailsScreenState extends State<OutletDetailsScreen> {
                   mainAxisSpacing: 12,
                 ),
                 children: [
-                  Obx(
-                    () => GestureDetector(
-                      onTap: checkInController.isMarkVisit.value
-                          ? null
-                          : () async {
-                              final bool? result =
-                                  await Get.to(() => MarkVisitScreen(
-                                        outletId: widget.checkVisit
-                                            ? widget.outlet["id"]
-                                            : widget.outlet['outlet_id'],
-                                        pjpId: widget.outlet["id"],
-                                        manualVisit:
-                                            widget.checkVisit ? false : true,
-                                      ));
+                  // Mark Visit Button
+                  Obx(() {
+                    final isDisabled = checkInController.isMarkVisit.value ||
+                        checkInController.isCheckOutDone.value;
 
-                              if (result == true) {
-                                if (widget.checkVisit) {
-                                  checkInController
-                                      .checkIn(widget.outlet["id"]);
-                                } else {
-                                  checkInController
-                                      .manuallyCheckIn(widget.outlet['id']);
+                    return AbsorbPointer(
+                      absorbing: isDisabled,
+                      child: GestureDetector(
+                        onTap: isDisabled
+                            ? null
+                            : () async {
+                                // Prevent multiple taps
+                                if (checkInController.isLoading.value) return;
+
+                                checkInController.isLoading.value = true;
+                                final bool? result =
+                                    await Get.to(() => MarkVisitScreen(
+                                          outletId: widget.checkVisit
+                                              ? widget.outlet["id"]
+                                              : widget.outlet['outlet_id'],
+                                          pjpId: widget.outlet["id"],
+                                          manualVisit:
+                                              widget.checkVisit ? false : true,
+                                        ));
+
+                                if (result == true) {
+                                  if (widget.checkVisit) {
+                                    checkInController
+                                        .checkIn(widget.outlet["id"]);
+                                  } else {
+                                    checkInController
+                                        .manuallyCheckIn(widget.outlet['id']);
+                                  }
                                 }
-                              }
-                              // else {
-                              //   if (widget.checkVisit) {
-                              //     checkInController
-                              //         .checkIn(widget.outlet["id"]);
-                              //   } else {
-                              //     checkInController
-                              //         .manuallyCheckIn(widget.outlet['id']);
-                              //   }
-                              // }
-                              // if (widget.checkVisit) {
-                              //   checkInController.checkIn(widget.outlet["id"]);
-                              // } else {
-                              //   checkInController
-                              //       .manuallyCheckIn(widget.outlet['id']);
-                              // }
-                              // if (widget.checkVisit) {
-                              //   checkInController
-                              //       .markVisitCheck(widget.outlet["id"]);
-                              // }
 
-                              final MainScreenController mainScreenController =
-                                  Get.find();
-                              mainScreenController.salesVisitCount();
-
-                              mainScreenController.getDailySales();
-                            },
-                      child: Card(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Icon(Icons.settings_accessibility_rounded,
+                                final MainScreenController
+                                    mainScreenController = Get.find();
+                                mainScreenController.salesVisitCount();
+                                mainScreenController.getDailySales();
+                                checkInController.isLoading.value = false;
+                              },
+                        child: Card(
+                          color: isDisabled ? Colors.green : null,
+                          elevation: isDisabled ? 4 : 1,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                isDisabled
+                                    ? Icons.check_circle
+                                    : Icons.settings_accessibility_rounded,
                                 size: 50,
-                                color: checkInController.isMarkVisit.value
-                                    ? Colors.green
-                                    : appthemColor),
-                            const SizedBox(height: 10),
-                            const Text('Mark Visit',
+                                color: isDisabled ? Colors.white : appthemColor,
+                              ),
+                              const SizedBox(height: 10),
+                              Text(
+                                isDisabled ? 'Visited' : 'Mark Visit',
                                 style: TextStyle(
-                                    color: Colors.black, fontSize: 16)),
-                          ],
+                                  color:
+                                      isDisabled ? Colors.white : Colors.black,
+                                  fontSize: 16,
+                                  fontWeight: isDisabled
+                                      ? FontWeight.bold
+                                      : FontWeight.normal,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                  ),
+                    );
+                  }),
+
+                  // New Sale Button
                   Obx(
                     () => GestureDetector(
-                      onTap: () {
-                        if (checkInController.isShopClosed.value) {
-                          AppUtils.snackBar("Shop is closed",
-                              backgroundColor: Colors.grey,
-                              textColor: Colors.black);
-                          return;
-                        } else if (checkInController.isCheckIn.value == false) {
-                          AppUtils.snackBar("Please mark visit first",
-                              backgroundColor: Colors.grey,
-                              textColor: Colors.black);
-                          return;
-                        } else if (checkInController.isCheckOutDone.value) {
-                          AppUtils.snackBar("This outlet is checked out",
-                              backgroundColor: Colors.grey,
-                              textColor: Colors.black);
-                          return;
-                        } else {
-                          Get.to(() => NewSalesScreen(
-                                outletId: widget.checkVisit
-                                    ? widget.outlet["outlet_id"]
-                                    : widget.outlet['id'],
-                              ));
-                        }
-                      },
+                      onTap: (checkInController.isShopClosed.value ||
+                              !checkInController.isCheckIn.value ||
+                              checkInController.isCheckOutDone.value)
+                          ? null
+                          : () {
+                              Get.to(() => NewSalesScreen(
+                                    outletId: widget.checkVisit
+                                        ? widget.outlet["outlet_id"]
+                                        : widget.outlet['id'],
+                                  ));
+                            },
                       child: Card(
+                        color: (checkInController.isShopClosed.value ||
+                                !checkInController.isCheckIn.value ||
+                                checkInController.isCheckOutDone.value)
+                            ? Colors.grey.shade200
+                            : null,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             Icon(Icons.assignment,
                                 size: 50,
-                                color: checkInController.isShopClosed.value ||
-                                        checkInController.isCheckOutDone.value
-                                    ? Colors.red
+                                color: (checkInController.isShopClosed.value ||
+                                        !checkInController.isCheckIn.value ||
+                                        checkInController.isCheckOutDone.value)
+                                    ? Colors.grey
                                     : appthemColor),
                             const SizedBox(height: 10),
-                            const Text('New Sale',
+                            Text('New Sale',
                                 style: TextStyle(
-                                    color: Colors.black, fontSize: 16)),
+                                    color:
+                                        (checkInController.isShopClosed.value ||
+                                                !checkInController
+                                                    .isCheckIn.value ||
+                                                checkInController
+                                                    .isCheckOutDone.value)
+                                            ? Colors.grey
+                                            : Colors.black,
+                                    fontSize: 16)),
                           ],
                         ),
                       ),
                     ),
                   ),
+
+                  // Transactions Button
                   GestureDetector(
                     onTap: () {
                       Get.to(() => TransactionScreen(
@@ -499,34 +535,42 @@ class _OutletDetailsScreenState extends State<OutletDetailsScreen> {
                                 : widget.outlet['id'],
                           ));
                     },
-                    child: const Card(
+                    child: Card(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          Icon(Icons.currency_rupee_outlined,
+                          const Icon(Icons.currency_rupee_outlined,
                               size: 50, color: appthemColor),
-                          SizedBox(height: 10),
-                          Text('Transactions',
+                          const SizedBox(height: 10),
+                          const Text('Transactions',
                               style:
                                   TextStyle(color: Colors.black, fontSize: 16)),
                         ],
                       ),
                     ),
                   ),
+
+                  // Return Button
                   GestureDetector(
                     onTap: () {
                       Get.to(() => ReturnScreen(outletId: widget.outlet["id"]));
                     },
-                    child: const Card(
+                    child: Card(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          Icon(Icons.assignment_return_rounded,
+                          const Icon(Icons.assignment_return_rounded,
                               size: 50, color: appthemColor),
-                          SizedBox(height: 10),
-                          Text('Return',
+                          const SizedBox(height: 10),
+                          const Text('Return',
                               style:
                                   TextStyle(color: Colors.black, fontSize: 16)),
                         ],

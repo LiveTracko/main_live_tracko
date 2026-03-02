@@ -26,7 +26,7 @@ class _DAGenericFormScreenState extends State<DAGenericFormScreen> {
 
   TextEditingController toController = TextEditingController();
 
-  //TextEditingController distInKmController = TextEditingController();
+  TextEditingController distInKmController = TextEditingController();
 
   TextEditingController fareRsController = TextEditingController();
 

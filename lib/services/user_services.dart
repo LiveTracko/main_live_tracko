@@ -24,10 +24,12 @@ class UserServices {
   }
 
   getUserDetails() async {
-    ApiClient.post("Common/profile_fetch", {"emp_id": AppStorage.getUserId()}).then((response) {
+    ApiClient.post("Common/profile_fetch", {"emp_id": AppStorage.getUserId()})
+        .then((response) {
       if (response.statusCode == 200) {
         final data = response.body;
         final userJson = jsonDecode(data)["profile_dt"][0];
+        print('User JSON: $userJson');
         AppStorage.setUserDetails(userJson);
         userDetails.value = UserDetail.fromJson(userJson);
         log(data.toString());

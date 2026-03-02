@@ -5,6 +5,7 @@ import 'package:cws_app/network/api_client.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:sizer/sizer.dart';
 
 import '../../util/app_storage.dart';
 import '../../util/app_utils.dart';
@@ -78,21 +79,6 @@ class _PerformanceScreenState extends State<PerformanceScreen> {
     }
   }
 
-  IconData _getIcon(int index) {
-    switch (index) {
-      case 0:
-        return Icons.attach_money; // Icon for sales or revenue
-      case 1:
-        return Icons.shopping_cart; // Icon for number of products sold
-      case 2:
-        return Icons.star; // Icon for customer ratings or reviews
-      case 3:
-        return Icons.trending_up; // Icon for performance or growth
-      default:
-        return Icons.info; // Default icon
-    }
-  }
-
   @override
   void initState() {
     super.initState();
@@ -102,377 +88,668 @@ class _PerformanceScreenState extends State<PerformanceScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.grey[50],
       appBar: AppBar(
         centerTitle: true,
         backgroundColor: appthemColor,
-        title: const Text('Performance',
-            style: TextStyle(color: Colors.white, fontSize: 20)),
+        elevation: 0,
+        title: Text(
+          'Performance Dashboard',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 18.sp,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         leading: AppUtils.backButton(),
+        toolbarHeight: 7.h,
+        titleSpacing: 0,
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+        padding: EdgeInsets.all(4.w),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.start,
           children: [
+            // Monthly Performance Card
             Container(
-              padding: const EdgeInsets.symmetric(vertical: 16.0),
-              height: 170,
-              width: double.infinity,
               decoration: BoxDecoration(
-                  border: Border.all(color: Colors.black),
-                  borderRadius: BorderRadius.circular(12),
-                  color: Colors.grey.shade100),
-              child: BarChart(BarChartData(
-                  borderData: FlBorderData(
-                      border: Border(
-                    top: BorderSide.none,
-                    right: BorderSide(width: 1),
-                    left: BorderSide.none,
-                    bottom: BorderSide(width: 1),
-                  )),
-                  groupsSpace: 10,
-                  barGroups: [
-                    BarChartGroupData(x: 1, barRods: [
-                      BarChartRodData(
-                          fromY: 0, toY: 10, width: 15, color: Colors.amber)
-                    ]),
-                    BarChartGroupData(x: 2, barRods: [
-                      BarChartRodData(
-                          fromY: 0, toY: 15, width: 15, color: Colors.blue)
-                    ]),
-                    BarChartGroupData(x: 3, barRods: [
-                      BarChartRodData(
-                          fromY: 0, toY: 20, width: 15, color: Colors.red)
-                    ]),
-                    BarChartGroupData(x: 4, barRods: [
-                      BarChartRodData(
-                          fromY: 0, toY: 25, width: 15, color: Colors.green)
-                    ]),
-                  ])),
-            ),
-            const SizedBox(height: 15),
-            const Divider(color: Colors.black54, height: 1),
-            const SizedBox(height: 15),
-            ListTile(
-              tileColor: appthemColor,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12)),
-              leading: const Icon(Icons.person, color: Colors.white),
-              title: const Text("Attendance Summary",
-                  style: TextStyle(color: Colors.white, fontSize: 18)),
-            ),
-            const SizedBox(height: 10),
-
-            const SizedBox(height: 10),
-            Obx(() => Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                            color: Colors.green.shade600,
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.shade300,
-                                blurRadius: 5,
-                                spreadRadius: 1,
-                                offset: const Offset(0, 1),
-                              ),
-                            ]),
-                        child: Column(
-                          children: [
-                            Text(presentDay.value,
-                                style: TextStyle(
-                                    fontSize: 18, color: Colors.white)),
-                            Text("Present",
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(color: Colors.white)),
-                          ],
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: 10),
-                    Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                            color: Colors.red.shade600,
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.shade300,
-                                blurRadius: 5,
-                                spreadRadius: 1,
-                                offset: const Offset(0, 1),
-                              ),
-                            ]),
-                        child: Column(
-                          children: [
-                            Text(absentDay.value,
-                                style: TextStyle(
-                                    fontSize: 18, color: Colors.white)),
-                            Text("Absent",
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(color: Colors.white)),
-                          ],
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: 10), // Add spacing between containers
-                    Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                            color: Colors.blue.shade600,
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.shade300,
-                                blurRadius: 5,
-                                spreadRadius: 1,
-                                offset: const Offset(0, 1),
-                              ),
-                            ]),
-                        child: Column(
-                          children: [
-                            Text(paidLeaveDay.value,
-                                style: TextStyle(
-                                    fontSize: 18, color: Colors.white)),
-                            Text("Leave",
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(color: Colors.white)),
-                          ],
-                        ),
-                      ),
-                    ),
-
-                    // SizedBox(width: 10), // Add spacing between containers
-                    // Expanded(
-                    //   child: Container(
-                    //     padding: const EdgeInsets.all(10),
-                    //     decoration: BoxDecoration(
-                    //         color: Colors.blue.shade600,
-                    //         borderRadius: BorderRadius.circular(12),
-                    //         boxShadow: [
-                    //           BoxShadow(
-                    //             color: Colors.grey.shade300,
-                    //             blurRadius: 5,
-                    //             spreadRadius: 1,
-                    //             offset: const Offset(0, 1),
-                    //           ),
-                    //         ]),
-                    //     child: Column(
-                    //       children: [
-                    //         Text(totalDays.value,
-                    //             style: TextStyle(
-                    //                 fontSize: 18, color: Colors.white)),
-                    //         Text("Total Days",
-                    //             maxLines: 1,
-                    //             overflow: TextOverflow.ellipsis,
-                    //             style: TextStyle(color: Colors.white)),
-                    //       ],
-                    //     ),
-                    //   ),
-                    // ),
-                  ],
-                )),
-
-            const SizedBox(height: 25),
-            Obx(
-              () => Text("Total Working Days: ${workingDays.value}",
-                  style: TextStyle(fontSize: 16)),
-            ),
-            // const SizedBox(height: 15),
-            // const Text("Average Time Spent in Market: NA",
-            //     style: TextStyle(fontSize: 16)),
-            const SizedBox(height: 15),
-            const Divider(color: Colors.black54, height: 1),
-            const SizedBox(height: 25),
-            ListTile(
-              tileColor: appthemColor,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12)),
-              leading:
-                  const Icon(Icons.sticky_note_2_outlined, color: Colors.white),
-              title: const Text(
-                "Summary",
-                style: TextStyle(color: Colors.white, fontSize: 18),
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(4.w),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 2.w,
+                    offset: Offset(0, 1.h),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(height: 20),
-            SizedBox(
-              height: MediaQuery.of(context).size.height * 0.325,
-              child: GridView.builder(
-                itemCount: 4,
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  mainAxisSpacing: 10,
-                  crossAxisSpacing: 10,
-                  childAspectRatio: (3 / 2),
-                ),
-                physics: BouncingScrollPhysics(),
-                itemBuilder: (context, index) {
-                  return GestureDetector(
-                    onTap: () {
-                      // Handle tap for interactive effect
-                    },
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        gradient: LinearGradient(
-                          colors: [appthemColor, Colors.blueAccent],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.all(4.w),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          "Monthly Performance",
+                          style: TextStyle(
+                            fontSize: 15.sp,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black87,
+                          ),
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black26,
-                            blurRadius: 6,
-                            offset: Offset(2, 2),
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 3.w,
+                            vertical: 1.h,
                           ),
-                        ],
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            _getIcon(
-                                index), // Add a method to return an icon based on index
-                            size: 30,
-                            color: Colors.white,
+                          decoration: BoxDecoration(
+                            color: appthemColor.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(5.w),
                           ),
-                          const SizedBox(height: 10),
-                          Text(
-                            _getTitle(index),
+                          child: Text(
+                            "This Month",
                             style: TextStyle(
-                              fontSize: 16,
-                              color: Colors.white,
+                              fontSize: 14.sp,
+                              color: appthemColor,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
-                          const SizedBox(height: 5),
-                          Obx(() => Text(
-                                _getValue(index),
-                                style: TextStyle(
-                                  fontSize: 22,
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              )),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                  );
-                },
-              ),
-            ),
-
-            const SizedBox(height: 15),
-            const Divider(color: Colors.black54, height: 1),
-            const SizedBox(height: 35),
-            ListTile(
-              tileColor: appthemColor,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12)),
-              leading:
-                  const Icon(Icons.sticky_note_2_outlined, color: Colors.white),
-              title: const Text("Top 5 Outlet",
-                  style: TextStyle(color: Colors.white, fontSize: 18)),
-            ),
-            const SizedBox(height: 15),
-            Obx(() => ListView.separated(
-                  separatorBuilder: (context, index) =>
-                      const SizedBox(height: 10),
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: topFiveOutlet.length,
-                  itemBuilder: (context, index) {
-                    return Container(
-                      decoration: BoxDecoration(
-                          color: Colors.grey.shade200,
-                          borderRadius: BorderRadius.circular(12),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.grey.shade300,
-                              blurRadius: 5,
-                              spreadRadius: 1,
-                              offset: const Offset(0, 1),
+                  ),
+                  const Divider(height: 1),
+                  SizedBox(
+                    height: 25.h,
+                    child: Padding(
+                      padding: EdgeInsets.all(4.w),
+                      child: BarChart(
+                        BarChartData(
+                          alignment: BarChartAlignment.spaceAround,
+                          maxY: 30,
+                          barTouchData: BarTouchData(
+                            enabled: true,
+                            touchTooltipData: BarTouchTooltipData(
+                              getTooltipItem:
+                                  (group, groupIndex, rod, rodIndex) {
+                                return BarTooltipItem(
+                                  '${rod.toY.toStringAsFixed(1)}',
+                                  const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                );
+                              },
                             ),
-                          ]),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: ListTile(
-                          title: SizedBox(
-                            height: MediaQuery.of(context).size.height * 0.05,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                SizedBox(
-                                  width:
-                                      MediaQuery.of(context).size.width * 0.4,
-                                  child: Text(
-                                      maxLines: 1,
-                                      topFiveOutlet[index]["business_name"],
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(fontSize: 18)),
-                                ),
-                                // Spacer(),
-                                Flexible(
-                                  child: SizedBox(
-                                    child: Text(
-                                        maxLines: 1,
-                                        "Amount: ${topFiveOutlet[index]["amount"]}",
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(fontSize: 16)),
+                          ),
+                          titlesData: FlTitlesData(
+                            show: true,
+                            bottomTitles: AxisTitles(
+                              sideTitles: SideTitles(
+                                showTitles: true,
+                                getTitlesWidget: (value, meta) {
+                                  const titles = [
+                                    'Week 1',
+                                    'Week 2',
+                                    'Week 3',
+                                    'Week 4'
+                                  ];
+                                  if (value.toInt() - 1 < titles.length) {
+                                    return Padding(
+                                      padding: EdgeInsets.only(top: 1.h),
+                                      child: Text(
+                                        titles[value.toInt() - 1],
+                                        style: TextStyle(
+                                          fontSize: 12.sp,
+                                          color: Colors.grey,
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                  return const Text('');
+                                },
+                                reservedSize: 4.h,
+                              ),
+                            ),
+                            leftTitles: AxisTitles(
+                              sideTitles: SideTitles(
+                                showTitles: true,
+                                getTitlesWidget: (value, meta) {
+                                  if (value % 5 == 0) {
+                                    return Text(
+                                      value.toInt().toString(),
+                                      style: TextStyle(
+                                        fontSize: 12.sp,
+                                        color: Colors.grey,
+                                      ),
+                                    );
+                                  }
+                                  return const Text('');
+                                },
+                                reservedSize: 8.w,
+                              ),
+                            ),
+                            topTitles: const AxisTitles(
+                              sideTitles: SideTitles(showTitles: false),
+                            ),
+                            rightTitles: const AxisTitles(
+                              sideTitles: SideTitles(showTitles: false),
+                            ),
+                          ),
+                          gridData: FlGridData(
+                            show: true,
+                            drawHorizontalLine: true,
+                            horizontalInterval: 5,
+                            drawVerticalLine: false,
+                            getDrawingHorizontalLine: (value) {
+                              return FlLine(
+                                color: Colors.grey.withOpacity(0.2),
+                                strokeWidth: 0.2.w,
+                              );
+                            },
+                          ),
+                          borderData: FlBorderData(show: false),
+                          barGroups: [
+                            BarChartGroupData(
+                              x: 1,
+                              barRods: [
+                                BarChartRodData(
+                                  toY: 18,
+                                  width: 4.w,
+                                  color: appthemColor,
+                                  borderRadius: const BorderRadius.only(
+                                    topLeft: Radius.circular(6),
+                                    topRight: Radius.circular(6),
                                   ),
                                 ),
                               ],
                             ),
-                          ),
+                            BarChartGroupData(
+                              x: 2,
+                              barRods: [
+                                BarChartRodData(
+                                  toY: 22,
+                                  width: 4.w,
+                                  color: appthemColor,
+                                  borderRadius: const BorderRadius.only(
+                                    topLeft: Radius.circular(6),
+                                    topRight: Radius.circular(6),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            BarChartGroupData(
+                              x: 3,
+                              barRods: [
+                                BarChartRodData(
+                                  toY: 15,
+                                  width: 4.w,
+                                  color: appthemColor,
+                                  borderRadius: const BorderRadius.only(
+                                    topLeft: Radius.circular(6),
+                                    topRight: Radius.circular(6),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            BarChartGroupData(
+                              x: 4,
+                              barRods: [
+                                BarChartRodData(
+                                  toY: 25,
+                                  width: 4.w,
+                                  color: appthemColor,
+                                  borderRadius: const BorderRadius.only(
+                                    topLeft: Radius.circular(6),
+                                    topRight: Radius.circular(6),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
-                    );
-                  },
-                )),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            SizedBox(height: 2.h),
+
+            // Attendance Summary Card
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(4.w),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 2.w,
+                    offset: Offset(0, 1.h),
+                  ),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.all(4.w),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: EdgeInsets.all(2.5.w),
+                          decoration: BoxDecoration(
+                            color: appthemColor.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(3.w),
+                          ),
+                          child: Icon(
+                            Icons.calendar_today,
+                            color: appthemColor,
+                            size: 5.w,
+                          ),
+                        ),
+                        SizedBox(width: 3.w),
+                        Text(
+                          "Attendance Summary",
+                          style: TextStyle(
+                            fontSize: 15.sp,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black87,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Divider(height: 0),
+                  Padding(
+                    padding: EdgeInsets.all(4.w),
+                    child: Column(
+                      children: [
+                        Obx(() => Row(
+                              children: [
+                                _buildAttendanceIndicator(
+                                  icon: Icons.check_circle,
+                                  color: Colors.green,
+                                  label: "Present",
+                                  value: presentDay.value,
+                                ),
+                                _buildAttendanceIndicator(
+                                  icon: Icons.cancel,
+                                  color: Colors.red,
+                                  label: "Absent",
+                                  value: absentDay.value,
+                                ),
+                                _buildAttendanceIndicator(
+                                  icon: Icons.beach_access,
+                                  color: Colors.blue,
+                                  label: "Leave",
+                                  value: paidLeaveDay.value,
+                                ),
+                              ],
+                            )),
+                        SizedBox(height: 2.h),
+                        Obx(() => Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  "Total Days: ${totalDays.value}",
+                                  style: TextStyle(
+                                    fontSize: 14.sp,
+                                    color: Colors.grey[600],
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                                Text(
+                                  "Working Days: ${workingDays.value}",
+                                  style: TextStyle(
+                                    fontSize: 14.sp,
+                                    color: Colors.grey[600],
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ],
+                            )),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            SizedBox(height: 2.h),
+
+            // Summary Grid Card
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(4.w),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 2.w,
+                    offset: Offset(0, 1.h),
+                  ),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.all(4.w),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: EdgeInsets.all(2.5.w),
+                          decoration: BoxDecoration(
+                            color: appthemColor.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(3.w),
+                          ),
+                          child: Icon(
+                            Icons.analytics,
+                            color: appthemColor,
+                            size: 5.w,
+                          ),
+                        ),
+                        SizedBox(width: 3.w),
+                        Text(
+                          "Performance Summary",
+                          style: TextStyle(
+                            fontSize: 15.sp,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black87,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Divider(height: 0),
+                  Padding(
+                    padding: EdgeInsets.all(4.w),
+                    child: GridView.count(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      crossAxisCount: 2,
+                      mainAxisSpacing: 2.h,
+                      crossAxisSpacing: 4.w,
+                      childAspectRatio: 1.5,
+                      children: [
+                        _buildSummaryCard(
+                          icon: Icons.store,
+                          iconColor: Colors.orange,
+                          label: "Total Outlet",
+                          value: totalOutlet,
+                        ),
+                        _buildSummaryCard(
+                          icon: Icons.tour,
+                          iconColor: Colors.blue,
+                          label: "Visited Outlet",
+                          value: visitedOutlet,
+                        ),
+                        _buildSummaryCard(
+                          icon: Icons.currency_rupee,
+                          iconColor: Colors.green,
+                          label: "Total Sales",
+                          value: totalSales,
+                        ),
+                        _buildSummaryCard(
+                          icon: Icons.shopping_bag,
+                          iconColor: Colors.purple,
+                          label: "Total Order",
+                          value: totalOrder,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            SizedBox(height: 2.h),
+
+            // Top Outlets Card
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(4.w),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 2.w,
+                    offset: Offset(0, 1.h),
+                  ),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.all(4.w),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: EdgeInsets.all(2.5.w),
+                          decoration: BoxDecoration(
+                            color: appthemColor.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(3.w),
+                          ),
+                          child: Icon(
+                            Icons.star,
+                            color: appthemColor,
+                            size: 5.w,
+                          ),
+                        ),
+                        SizedBox(width: 3.w),
+                        Text(
+                          "Top 5 Outlet",
+                          style: TextStyle(
+                            fontSize: 15.sp,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black87,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Divider(height: 0),
+                  Obx(() => topFiveOutlet.isEmpty
+                      ? Padding(
+                          padding: EdgeInsets.all(5.w),
+                          child: Center(
+                            child: Text(
+                              "No data available",
+                              style: TextStyle(
+                                fontSize: 12.sp,
+                                color: Colors.grey,
+                              ),
+                            ),
+                          ),
+                        )
+                      : ListView.separated(
+                          separatorBuilder: (context, index) => Divider(
+                            height: 0,
+                            indent: 4.w,
+                            endIndent: 4.w,
+                          ),
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: topFiveOutlet.length,
+                          itemBuilder: (context, index) {
+                            return ListTile(
+                              contentPadding: EdgeInsets.symmetric(
+                                horizontal: 4.w,
+                                vertical: 1.h,
+                              ),
+                              leading: Container(
+                                width: 9.w,
+                                height: 9.w,
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: [
+                                      appthemColor.withOpacity(0.8),
+                                      appthemColor,
+                                    ],
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                  ),
+                                  borderRadius: BorderRadius.circular(2.5.w),
+                                ),
+                                child: Center(
+                                  child: Text(
+                                    "${index + 1}",
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14.sp,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              title: Text(
+                                topFiveOutlet[index]["business_name"] ??
+                                    "Unknown",
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 15.sp,
+                                ),
+                              ),
+                              trailing: Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 3.w,
+                                  vertical: 1.h,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.green.withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(5.w),
+                                ),
+                                child: Text(
+                                  "₹${topFiveOutlet[index]["amount"] ?? "0"}",
+                                  style: TextStyle(
+                                    color: Colors.green,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 14.sp,
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        )),
+                ],
+              ),
+            ),
           ],
         ),
       ),
     );
   }
 
-  String _getTitle(int index) {
-    switch (index) {
-      case 0:
-        return "Total Outlet";
-      case 1:
-        return "Visited Outlet";
-      case 2:
-        return "Total Sales";
-      case 3:
-        return "Total Order";
-      default:
-        return "";
-    }
+  Widget _buildAttendanceIndicator({
+    required IconData icon,
+    required Color color,
+    required String label,
+    required String value,
+  }) {
+    return Expanded(
+      child: Column(
+        children: [
+          Container(
+            padding: EdgeInsets.all(2.w),
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.1),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              icon,
+              color: color,
+              size: 6.w,
+            ),
+          ),
+          SizedBox(height: 1.h),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 17.sp,
+              fontWeight: FontWeight.bold,
+              color: Colors.black87,
+            ),
+          ),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 14.sp,
+              color: Colors.grey[600],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
-  String _getValue(int index) {
-    switch (index) {
-      case 0:
-        return totalOutlet.value;
-      case 1:
-        return visitedOutlet.value;
-      case 2:
-        return totalSales.value;
-      case 3:
-        return totalOrder.value;
-      default:
-        return "";
-    }
+  Widget _buildSummaryCard({
+    required IconData icon,
+    required Color iconColor,
+    required String label,
+    required RxString value,
+  }) {
+    return Obx(() => Container(
+          padding: EdgeInsets.all(3.w),
+          decoration: BoxDecoration(
+            color: Colors.grey[50],
+            borderRadius: BorderRadius.circular(4.w),
+            border: Border.all(color: Colors.grey[200]!),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize:
+                MainAxisSize.min, // Add this to prevent unnecessary expansion
+            children: [
+              Container(
+                padding: EdgeInsets.all(2.w),
+                decoration: BoxDecoration(
+                  color: iconColor.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(2.5.w),
+                ),
+                child: Icon(
+                  icon,
+                  color: iconColor,
+                  size: 6.w, // Slightly reduced size
+                ),
+              ),
+              SizedBox(height: 0.8.h),
+              Flexible(
+                // Wrap text in Flexible to prevent overflow
+                child: Text(
+                  value.value,
+                  style: TextStyle(
+                    fontSize: 14.sp, // Slightly reduced
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black87,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              SizedBox(height: 0.3.h),
+              Flexible(
+                // Wrap text in Flexible to prevent overflow
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 14.sp, // Slightly reduced
+                    color: Colors.grey[600],
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ));
   }
 }
 

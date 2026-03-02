@@ -169,7 +169,7 @@ class _MainScreenState extends State<MainScreen> {
                 ),
                 TextButton(
                   onPressed: () {
-                    SystemNavigator.pop(); // Close the app
+                    SystemNavigator.pop();
                   },
                   child: Text("Close App"),
                 ),
@@ -329,11 +329,13 @@ class _MainScreenState extends State<MainScreen> {
                       children: [
                         Obx(
                           () => Text(
-                              "Hello, ${UserServices.instance.userDetails.value.name?.toString().split(" ").first ?? ''}",
-                              style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold)),
+                            "Hello, ${UserServices.instance.userDetails.value.name?.trim().split(" ").first ?? ''}",
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ),
                         Container(
                           margin:

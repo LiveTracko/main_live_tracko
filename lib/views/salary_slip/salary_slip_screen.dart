@@ -13,209 +13,265 @@ class SalarySlipScreen extends StatefulWidget {
 }
 
 class _SalarySlipScreenState extends State<SalarySlipScreen> {
+  final SalarySlipController salarySlipController = Get.find();
+
   @override
   void initState() {
     super.initState();
     salarySlipController.getTodaysMonth();
-    // getSelectedMonth();
     salarySlipController.getSalarySlip();
-    // salarySlipController.downloadSalarySlip();
   }
-
-  // List<String> montshList = [
-  //   'January',
-  //   'February',
-  //   'March',
-  //   'April',
-  //   'May',
-  //   'June',
-  //   'July',
-  //   'August',
-  //   'September',
-  //   'October',
-  //   'November',
-  //   'December'
-  // ];
-  // String selectedMonth = '';
-  // int selectedMonthIndex = 0;
-  final SalarySlipController salarySlipController = Get.find();
-
-  // getSelectedMonth() {
-  //   DateTime now = DateTime.now();
-  //   int month = now.month;
-  //   selectedMonth = montshList[month - 1];
-  //   selectedMonthIndex = month - 1;
-  // }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xffF5F7FB),
       appBar: AppBar(
+        elevation: 0,
         centerTitle: true,
-        backgroundColor: appthemColor,
-        title: const Text('Salary Slip',
-            style: TextStyle(color: Colors.white, fontSize: 20)),
+        title: const Text("Salary Slip",
+            style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
+        flexibleSpace: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                appthemColor,
+                appthemColor.withOpacity(0.7),
+              ],
+            ),
+          ),
+        ),
         leading: AppUtils.backButton(),
-        shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(
-          bottom: Radius.circular(20),
-        )),
       ),
       body: Stack(
         children: [
           Obx(
-            () => Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+            () => SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
               child: Column(
                 children: [
-                  const SizedBox(height: 20),
-                  Row(children: [
-                    Expanded(
-                      child: Theme(
-                        data: Theme.of(context).copyWith(
-                          canvasColor: Colors.white,
-                        ),
-                        child: DropdownButton(
-                          underline: const SizedBox(),
-                          iconSize: 25,
-                          value: salarySlipController.selectedMonth.value,
-                          isExpanded: true,
-                          menuWidth: MediaQuery.of(context).size.width - 10,
-                          borderRadius: BorderRadius.circular(10),
-                          isDense: true,
-                          hint: const Text('Month'),
-                          items: salarySlipController.monthsList
-                              .map((String month) {
-                            return DropdownMenuItem(
-                              value: month,
-                              child: Text(month),
-                            );
-                          }).toList(),
-                          onChanged: (value) {
-                            printIt('selected month is $value');
-                            salarySlipController.onMonthSelected(
-                                salarySlipController.monthsList
-                                    .indexOf(value ?? ''));
-                            setState(() {});
-                            // setState(() {
-                            //   selectedMonth = value ?? '';
-                            //   selectedMonthIndex =
-                            //       salarySlipController.monthsList.indexOf(value ?? '');
-                            // });
-                          },
-                        ),
+                  /// Month Dropdown
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 15),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(15),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.grey.withOpacity(0.1),
+                          blurRadius: 10,
+                          spreadRadius: 2,
+                        )
+                      ],
+                    ),
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton(
+                        value: salarySlipController.selectedMonth.value,
+                        isExpanded: true,
+                        icon: Icon(Icons.keyboard_arrow_down,
+                            color: appthemColor),
+                        items:
+                            salarySlipController.monthsList.map((String month) {
+                          return DropdownMenuItem(
+                            value: month,
+                            child: Text(
+                              month,
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.w500),
+                            ),
+                          );
+                        }).toList(),
+                        onChanged: (value) {
+                          salarySlipController.onMonthSelected(
+                            salarySlipController.monthsList
+                                .indexOf(value ?? ''),
+                          );
+                        },
                       ),
                     ),
-                  ]),
-                  const SizedBox(height: 20),
+                  ),
+
+                  const SizedBox(height: 30),
+
+                  /// Salary Card
                   salarySlipTile(
-                      model: salarySlipController.salarySlipList[
-                          salarySlipController.selectedMonthIndex.value]),
+                    model: salarySlipController.salarySlipList[
+                        salarySlipController.selectedMonthIndex.value],
+                  ),
+                  SizedBox(
+                    height: 30,
+                  ),
+                  InkWell(
+                    onTap: () {
+                      salarySlipController.downloadSalarySlip();
+                    },
+                    borderRadius: BorderRadius.circular(10),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 10, horizontal: 14),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: appthemColor.withOpacity(0.08),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: appthemColor.withOpacity(0.2),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            "Download",
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                              color: appthemColor,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Icon(
+                            Icons.download_outlined,
+                            size: 18,
+                            color: appthemColor,
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
                 ],
               ),
             ),
           ),
+
+          /// Loader
           Obx(() {
-            if (salarySlipController.isLoading.value) {
-              return const Center(
-                child: CircularProgressIndicator(
-                    valueColor: AlwaysStoppedAnimation<Color>(appthemColor)),
-              );
-            } else {
-              return const SizedBox();
-            }
-          }),
+            return salarySlipController.isLoading.value
+                ? Container(
+                    color: Colors.black.withOpacity(0.2),
+                    child: const Center(
+                      child: CircularProgressIndicator(),
+                    ),
+                  )
+                : const SizedBox();
+          })
         ],
       ),
     );
   }
 
-  Container salarySlipTile({required SalarySlipModel model}) {
+  Widget salarySlipTile({required SalarySlipModel model}) {
     return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-        decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey.withValues(alpha: 0.8)),
-            color: Colors.grey.shade200,
-            borderRadius: BorderRadius.all(Radius.circular(13))),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 10),
-            Text('Salary Details',
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.grey.shade200),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 8,
+            offset: const Offset(0, 4),
+          )
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          /// Header
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                "Salary Details",
                 style: TextStyle(
-                    color: appthemColor.withValues(alpha: 0.8),
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold)),
-            const SizedBox(height: 5),
-            salarySlipTileRowWidget(
-                title: 'Total Salary',
-                subTitle: model.slipdata?.totalEarning ?? '0.0',
-                titleFonsize: 22,
-                subTitleFonsize: 20),
-            // const SizedBox(height: 5),
-            Divider(
-              thickness: 1,
-              color: appthemColor.withValues(alpha: 0.8),
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.3,
+                ),
+              ),
+              // InkWell(
+              //   onTap: () {
+              //     salarySlipController.downloadSalarySlip();
+              //   },
+              //   child: Icon(
+              //     Icons.download_outlined,
+              //     size: 20,
+              //     color: appthemColor,
+              //   ),
+              // )
+            ],
+          ),
+
+          const SizedBox(height: 20),
+
+          /// Net Salary Section (Clean Highlight)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+            decoration: BoxDecoration(
+              color: Colors.grey.shade50,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.grey.shade200),
             ),
-            const SizedBox(height: 5),
-            salarySlipTileRowWidget(
-              title: 'Net Salary',
-              subTitle: model.slipdata?.netSalary ?? '0.0',
-            ),
-            salarySlipTileRowWidget(
-              title: 'HRA',
-              subTitle: model.slipdata?.hra ?? '0.0',
-            ),
-            salarySlipTileRowWidget(
-              title: 'CCA',
-              subTitle: model.slipdata?.cca ?? '0.0',
-            ),
-            salarySlipTileRowWidget(
-              title: 'Professional Tax',
-              subTitle: model.slipdata?.professionalTax ?? '0.0',
-            ),
-            salarySlipTileRowWidget(
-              title: 'Total Deduction',
-              subTitle: model.slipdata?.totalDeducations ?? '0.0',
-            ),
-            const SizedBox(height: 5),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                InkWell(
-                  onTap: () {
-                    salarySlipController.downloadSalarySlip();
-                  },
-                  child: Icon(Icons.download,
-                      color: appthemColor.withValues(alpha: 0.8)),
+                const Text(
+                  "Net Salary",
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                Text(
+                  "₹ ${model.slipdata?.netSalary ?? '0.0'}",
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: appthemColor,
+                  ),
                 ),
               ],
-            )
-          ],
-        ));
+            ),
+          ),
+
+          const SizedBox(height: 22),
+          Divider(color: Colors.grey.shade200),
+          const SizedBox(height: 10),
+
+          salaryRow("Total Salary", model.slipdata?.totalEarning ?? '0.0'),
+          salaryRow("HRA", model.slipdata?.hra ?? '0.0'),
+          salaryRow("CCA", model.slipdata?.cca ?? '0.0'),
+          salaryRow(
+              "Professional Tax", model.slipdata?.professionalTax ?? '0.0'),
+          salaryRow(
+              "Total Deduction", model.slipdata?.totalDeducations ?? '0.0'),
+        ],
+      ),
+    );
   }
 
-  Widget salarySlipTileRowWidget(
-      {required String title,
-      required String subTitle,
-      double? titleFonsize,
-      double? subTitleFonsize}) {
+  Widget salaryRow(String title, String amount) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 5),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Expanded(
-              flex: 2,
-              child: Text(
-                title,
-                style: TextStyle(
-                    fontSize: titleFonsize ?? 18, fontWeight: FontWeight.w400),
-              )),
           Text(
-            '₹ $subTitle',
+            title,
             style: TextStyle(
-                fontSize: subTitleFonsize ?? 16, fontWeight: FontWeight.w400),
+              fontSize: 13,
+              color: Colors.grey.shade700,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          Text(
+            "₹ $amount",
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ],
       ),

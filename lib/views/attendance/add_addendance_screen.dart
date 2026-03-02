@@ -449,18 +449,36 @@ class _AddAttendanceScreenState extends State<AddAttendanceScreen> {
                     // 📸 Capture Selfie Button
                     if (_selfie != null)
                       Center(
-                        child: ClipOval(
-                          child: SizedBox(
-                            width: MediaQuery.of(context).size.width * 0.5,
-                            height: MediaQuery.of(context).size.height * 0.25,
-                            child: FittedBox(
-                              fit: BoxFit.cover,
-                              child: Image.file(_selfie!),
+                        child: Container(
+                          width: MediaQuery.of(context).size.width * 0.52,
+                          height: MediaQuery.of(context).size.width * 0.52,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: const LinearGradient(
+                              colors: [
+                                Color(0xFF6A11CB),
+                                Color(0xFF2575FC),
+                              ],
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFF6A11CB).withOpacity(0.5),
+                                blurRadius: 1,
+                                spreadRadius: 1,
+                              ),
+                            ],
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(1),
+                            child: ClipOval(
+                              child: Image.file(
+                                _selfie!,
+                                fit: BoxFit.cover,
+                              ),
                             ),
                           ),
                         ),
                       ),
-
                     const SizedBox(height: 20),
 
                     // 🎯 Capture Button — consistent design

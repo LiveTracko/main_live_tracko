@@ -91,7 +91,7 @@ class _OutletsPjpScreenState extends State<OutletsPjpScreen> {
         appBar: AppBar(
           backgroundColor: appthemColor,
           centerTitle: true,
-          title: const Text('PJP Outlets',
+          title: const Text('PJP Outletsr',
               style: TextStyle(color: Colors.white, fontSize: 20)),
           shape: const RoundedRectangleBorder(
               borderRadius: BorderRadius.vertical(

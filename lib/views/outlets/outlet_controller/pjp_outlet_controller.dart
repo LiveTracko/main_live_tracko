@@ -20,16 +20,14 @@ class CheckInController extends GetxController {
   RxBool isCheckOutDone = false.obs;
   RxString pjpId = ''.obs;
 
-  // RxList listOfOutlets = [].obs;
-  // RxBool isLoading = false.obs;
-  // RxList listOfDates = [].obs;
-  // RxInt currentIndex = 0.obs;
+  // Add this missing isLoading variable
+  RxBool isLoading = false.obs;
 
   void startCheckInTimer(bool checkVisit, String outletId) {
     if (count.value >= 5) {
       return;
     }
-    _timer = Timer.periodic(Duration(seconds: 1), (timer) {
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (checkVisit) {
         checkIn(outletId);
       } else {
@@ -196,51 +194,6 @@ class CheckInController extends GetxController {
       }
     }
   }
-
-  // Future<void> getOutlets() async {
-  //   isLoading(true);
-  //   final userId = AppStorage.getUserId();
-  //   ApiClient.post("Common/outlet_list", {"emp_id": userId}).then((response) {
-  //     if (response.statusCode == 200) {
-  //       final data = jsonDecode(response.body);
-  //       listOfOutlets.assignAll(data["outlet_list"] ?? []);
-  //       //     listOfOutlets(jsonDecode(data)["outlet_list"]);
-  //       for (var element in listOfOutlets) {
-  //         listOfDates.add(element["visit_date"]);
-  //       }
-  //       // listOfDates = listOfDates.toSet().toList();
-  //       // listOfDates.sort((a, b) => a.compareTo(b));
-  //       // listOfDates = listOfDates.toList();
-
-  //       /// ✅ Remove duplicates + sort
-  //       final uniqueSortedDates = listOfDates.toSet().toList()
-  //         ..sort((a, b) => a.compareTo(b));
-
-  //       listOfDates.assignAll(uniqueSortedDates);
-
-  //       final today = DateTime.now();
-  //       final todayStr =
-  //           "${today.year}-${today.month.toString().padLeft(2, "0")}-${today.day.toString().padLeft(2, "0")}";
-
-  //       final index = listOfDates.indexOf(todayStr);
-  //       //    currentIndex = listOfDates.indexOf(todayStr);
-
-  //       currentIndex.value = index != -1 ? index : listOfDates.length - 1;
-
-  //       // if (currentIndex == -1) {
-  //       //   currentIndex = listOfDates.length - 1;
-  //       // }
-  //     } else {
-  //       listOfOutlets([]);
-  //       isLoading(false);
-  //     }
-  //     isLoading(false);
-  //   }).catchError((e) {
-  //     isLoading(false);
-  //     listOfOutlets([]);
-  //     Get.snackbar("Error", e.toString());
-  //   });
-  // }
 
   @override
   void onClose() {
