@@ -125,63 +125,77 @@ class _MainScreenState extends State<MainScreen> {
   Future<void> checkAttendance() async {
     final userId = AppStorage.getUserId();
     final response = await ApiClient.post(
-      "Common/attendance_check",
+      "Common/attendance_list",
       {'emp_id': userId},
     );
 
     print('response ${response.statusCode}');
     if (response.statusCode == 200) {
-      final data = response.body;
-      print('user id $userId');
+      final data = jsonDecode(response.body);
+      final presentList = data['present_list'] as List<dynamic>;
+      final absentList = data['absent_list'] as List<dynamic>;
 
-      final decodedData = jsonDecode(data);
+      String today = DateFormat('dd/MM/yyyy').format(DateTime.now());
+      bool checkedInToday = false;
+      for (var e in presentList) {
+        final checkInDate = DateTime.tryParse(e['check_in'] ?? '');
+        if (checkInDate != null &&
+            DateFormat('dd/MM/yyyy').format(checkInDate) == today) {
+          checkedInToday = true;
+          break;
+        }
+      }
 
-      if (decodedData["count"]["attendance_count"] == "0" &&
-          decodedData["absent_count"]["absent_count"] == "0") {
-        Get.to(() => AddAttendanceScreen());
-      } else if (decodedData["count"]["attendance_count"] != "0") {
-        // ScaffoldMessenger.of(context)
-        //     .showSnackBar(SnackBar(content: Text('Attendance Already Marked')));
-      } else if (decodedData["absent_count"]["absent_count"] != "0") {
-        Get.dialog(
-          WillPopScope(
-            onWillPop: () async {
-              SystemNavigator.pop(); // Close the app on back button press
-              return false; // Prevent dialog from closing
-            },
-            child: AlertDialog(
-              title: Text(
-                "Absent Today",
-                style: TextStyle(color: Colors.black),
-              ),
-              content: Text(
-                "You are absent today",
-                style: TextStyle(color: Colors.black),
-              ),
-              backgroundColor: Colors.white,
-              actions: [
-                TextButton(
-                  onPressed: () async {
-                    await AppStorage.clearAll();
-                    Get.offAll(() => CustomerLoginScreen());
-                  },
-                  child: Text("Logout"),
+      if (!checkedInToday) {
+        bool absentToday = false;
+        for (var e in absentList) {
+          final leaveDay = DateTime.tryParse(e['leave_day'] ?? '');
+          if (leaveDay != null &&
+              DateFormat('dd/MM/yyyy').format(leaveDay) == today) {
+            absentToday = true;
+            break;
+          }
+        }
+
+        if (absentToday) {
+          Get.dialog(
+            WillPopScope(
+              onWillPop: () async {
+                SystemNavigator.pop();
+                return false;
+              },
+              child: AlertDialog(
+                title: Text(
+                  "Absent Today",
+                  style: TextStyle(color: Colors.black),
                 ),
-                TextButton(
-                  onPressed: () {
-                    SystemNavigator.pop(); // Close the app
-                  },
-                  child: Text("Close App"),
+                content: Text(
+                  "You are absent today",
+                  style: TextStyle(color: Colors.black),
                 ),
-              ],
+                backgroundColor: Colors.white,
+                actions: [
+                  TextButton(
+                    onPressed: () async {
+                      await AppStorage.clearAll();
+                      Get.offAll(() => CustomerLoginScreen());
+                    },
+                    child: Text("Logout"),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      SystemNavigator.pop();
+                    },
+                    child: Text("Close App"),
+                  ),
+                ],
+              ),
             ),
-          ),
-          barrierDismissible:
-              false, // Prevents dialog from closing on outside touch
-        );
-      } else {
-        AppUtils.snackBar("Failed to check attendance, Please try again later.",
-            backgroundColor: Colors.green.shade500);
+            barrierDismissible: false,
+          );
+        } else {
+          Get.to(() => AddAttendanceScreen());
+        }
       }
     } else {
       AppUtils.snackBar("Failed to check attendance, Please try again later.",

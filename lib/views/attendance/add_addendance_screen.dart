@@ -1,15 +1,13 @@
+import 'dart:io';
+
 import 'package:camera/camera.dart';
 import 'package:cws_app/helper/app_static.dart';
-import 'package:cws_app/network/api_client.dart';
 import 'package:cws_app/util/app_storage.dart';
 import 'package:cws_app/widgets/camera_widget.dart';
-import 'package:floating_tabbar/Widgets/airoll.dart';
-import 'package:floating_tabbar/lib.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
-import 'package:velocity_x/velocity_x.dart';
 import '../../util/app_utils.dart';
 import 'package:intl/intl.dart';
 import 'package:http/http.dart' as http;
@@ -25,7 +23,7 @@ class AddAttendanceScreen extends StatefulWidget {
 }
 
 class _AddAttendanceScreenState extends State<AddAttendanceScreen> {
-  File? _selfie;
+  final Rx<File?> _selfie = Rx<File?>(null);
 
   CameraController? _cameraController;
   late List<CameraDescription> cameras;
@@ -74,13 +72,15 @@ class _AddAttendanceScreenState extends State<AddAttendanceScreen> {
     final selfie = await Get.to(
         () => CameraPreviewScreen(cameraController: _cameraController!));
     if (selfie != null) {
-      setState(() {
-        _selfie = selfie;
-      });
+      _selfie.value = selfie;
+      setState(() {});
     }
   }
 
-  presentAttendance(BuildContext context, note) async {
+  bool get _canSubmit =>
+      _selfie.value != null && lat.value != 0.0 && lng.value != 0.0;
+
+  Future<void> submitAttendance() async {
     AppUtils.showLoader();
     try {
       final userId = AppStorage.getUserId();
@@ -91,12 +91,12 @@ class _AddAttendanceScreenState extends State<AddAttendanceScreen> {
         'emp_id': userId,
         'check_in': DateTime.now().toString(),
         'check_out': '',
-        'notes': note,
+        'notes': '',
         'latitude': lat.value.toString(),
         'longitude': lng.value.toString()
       });
       request.files
-          .add(await http.MultipartFile.fromPath('selfie', _selfie!.path));
+          .add(await http.MultipartFile.fromPath('selfie', _selfie.value!.path));
       request.headers.addAll(headers);
 
       print(
@@ -113,11 +113,8 @@ class _AddAttendanceScreenState extends State<AddAttendanceScreen> {
         showDialog(
             context: (context),
             builder: (context) => AlertDialog(
-                  // backgroundColor: Color(0xffFFE839),
-                  // title: Center(child: const Text("Attendance Marked")),
                   content: Container(
                       decoration: BoxDecoration(
-                        // color: Colors.yellow,
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Column(
@@ -163,34 +160,6 @@ class _AddAttendanceScreenState extends State<AddAttendanceScreen> {
     }
   }
 
-  absentAttendance(reason) async {
-    AppUtils.showLoader();
-    try {
-      final userId = AppStorage.getUserId();
-      final response = await ApiClient.post("Common/absent_mark", {
-        'emp_id': userId,
-        'start_date': DateTime.now().toString().split(" ").first,
-        'leave_reason': reason
-      });
-      if (response.statusCode == 200) {
-        AppUtils.hideLoader();
-        Get.back();
-        Get.back();
-
-        // Get.to(() => const AttendanceScreen());
-        AppUtils.snackBar("Absent Marked Successfully",
-            backgroundColor: Colors.red.shade700);
-        SystemNavigator.pop();
-      } else {
-        AppUtils.hideLoader();
-        AppUtils.snackBar("Failed to mark attendance");
-      }
-    } catch (e) {
-      AppUtils.hideLoader();
-      Get.snackbar("Error", e.toString());
-    }
-  }
-
   Future<void> getLocation() async {
     var position = await AppUtils.getCurrentPosition();
     lat.value = position!.latitude;
@@ -205,8 +174,9 @@ class _AddAttendanceScreenState extends State<AddAttendanceScreen> {
   }
 
   @override
+  @override
   void dispose() {
-    _cameraController!.dispose();
+    _cameraController?.dispose();
     super.dispose();
   }
 
@@ -263,141 +233,70 @@ class _AddAttendanceScreenState extends State<AddAttendanceScreen> {
               title: const Text('Attendance',
                   style: TextStyle(color: Colors.white, fontSize: 20)),
             ),
-            bottomSheet: Container(
-              margin: const EdgeInsets.only(
-                bottom: 20,
-              ),
+            bottomSheet: Obx(() {
+              lat.value;
+              lng.value;
+              _selfie.value;
+              return Container(
+              margin: const EdgeInsets.only(bottom: 20),
               color: Colors.white,
-              child: Row(
-                children: [
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () {
-                        //Get.back();
-
-                        if (_selfie == null) {
-                          AppUtils.snackBar('please capture selfie');
-                        } else if (lat.value == 0.0 || lng.value == 0.0) {
-                          AppUtils.snackBar('Refresh the current location');
-                        } else {
-                          presentAttendance(context, "");
-                        }
-                        // showDialog(context: context, builder: (context) => presentDialog());
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 14, horizontal: 30),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              Colors.green.shade400,
-                              Colors.green.shade600
-                            ],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          borderRadius: BorderRadius.circular(15),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.green.withOpacity(0.4),
-                              blurRadius: 10,
-                              offset: const Offset(0, 5),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 40),
+                child: GestureDetector(
+                  onTap: _canSubmit ? () => submitAttendance() : null,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 14, horizontal: 30),
+                    decoration: BoxDecoration(
+                      gradient: _canSubmit
+                          ? const LinearGradient(
+                              colors: [
+                                Color(0xFF43A047),
+                                Color(0xFF2E7D32),
+                              ],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            )
+                          : LinearGradient(
+                              colors: [Colors.grey.shade300, Colors.grey.shade400],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
                             ),
-                          ],
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: const [
-                            Icon(Icons.check_circle,
-                                color: Colors.white, size: 22),
-                            SizedBox(width: 10),
-                            Text(
-                              "PRESENT",
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                letterSpacing: 1,
+                      borderRadius: BorderRadius.circular(15),
+                      boxShadow: _canSubmit
+                          ? [
+                              BoxShadow(
+                                color: Colors.green.withOpacity(0.4),
+                                blurRadius: 10,
+                                offset: const Offset(0, 5),
                               ),
-                            ),
-                          ],
+                            ]
+                          : [],
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.send,
+                            color: _canSubmit ? Colors.white : Colors.grey.shade500,
+                            size: 22),
+                        const SizedBox(width: 10),
+                        Text(
+                          "SUBMIT",
+                          style: TextStyle(
+                            color: _canSubmit ? Colors.white : Colors.grey.shade500,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1,
+                          ),
                         ),
-                      ),
-
-                      //  Container(
-                      //   padding: const EdgeInsets.symmetric(vertical: 10),
-                      //   // height: 50,
-                      //   // color: Colors.green.shade500,
-                      //   decoration: BoxDecoration(
-                      //     color: Colors.green.shade500,
-                      //     borderRadius: BorderRadius.circular(15),
-                      //   ),
-                      //   child: Row(
-                      //     mainAxisAlignment: MainAxisAlignment.center,
-                      //     children: [
-                      //       const Text("PRESENT",
-                      //           style:
-                      //               TextStyle(color: Colors.white, fontSize: 16)),
-                      //       10.widthBox,
-                      //       const Icon(Icons.check, color: Colors.white),
-                      //     ],
-                      //   ),
-                      // ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 15),
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () {
-                        //   Get.back();
-                        showDialog(
-                            context: context,
-                            builder: (context) => absentDialog());
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 14, horizontal: 30),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [Colors.red.shade400, Colors.red.shade600],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          borderRadius: BorderRadius.circular(15),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.green.withOpacity(0.4),
-                              blurRadius: 10,
-                              offset: const Offset(0, 5),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            CircleAvatar(
-                              radius: 10,
-                              backgroundColor: Colors.white,
-                              child: const Icon(
-                                Icons.close,
-                                color: Colors.red,
-                                size: 18,
-                              ),
-                            ),
-                            SizedBox(width: 10),
-                            const Text("ABSENT",
-                                style: TextStyle(
-                                    color: Colors.white, fontSize: 16)),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                ],
+                ),
               ),
-            ),
+            );
+            }),
             body: Padding(
               padding: const EdgeInsets.all(16.0),
               child: SingleChildScrollView(
@@ -447,7 +346,7 @@ class _AddAttendanceScreenState extends State<AddAttendanceScreen> {
                     const SizedBox(height: 20),
 
                     // 📸 Capture Selfie Button
-                    if (_selfie != null)
+                    if (_selfie.value != null)
                       Center(
                         child: ClipOval(
                           child: SizedBox(
@@ -455,7 +354,7 @@ class _AddAttendanceScreenState extends State<AddAttendanceScreen> {
                             height: MediaQuery.of(context).size.height * 0.25,
                             child: FittedBox(
                               fit: BoxFit.cover,
-                              child: Image.file(_selfie!),
+                              child: Image.file(_selfie.value!),
                             ),
                           ),
                         ),
@@ -495,7 +394,7 @@ class _AddAttendanceScreenState extends State<AddAttendanceScreen> {
                               const Icon(Icons.camera_alt, color: Colors.white),
                               const SizedBox(width: 10),
                               Text(
-                                _selfie != null
+                                _selfie.value != null
                                     ? "Capture Again"
                                     : "Capture Selfie",
                                 style: const TextStyle(
@@ -575,156 +474,7 @@ class _AddAttendanceScreenState extends State<AddAttendanceScreen> {
                   ],
                 ),
               ),
-            )
-
-            //  Padding(
-            //   padding: const EdgeInsets.all(16.0),
-            //   child: Column(
-            //     crossAxisAlignment: CrossAxisAlignment.start,
-            //     children: [
-            //       // User Info Section
-            //       Row(
-            //         mainAxisAlignment: MainAxisAlignment.center,
-            //         children: [
-            //           Column(
-            //             crossAxisAlignment: CrossAxisAlignment.center,
-            //             children: [
-            //               Text(
-            //                 userDetails.name.toString().capitalize ?? '',
-            //                 style: const TextStyle(
-            //                   color: Colors.black,
-            //                   fontSize: 18,
-            //                   fontWeight: FontWeight.bold,
-            //                 ),
-            //               ),
-            //               const SizedBox(height: 5),
-            //               Text(
-            //                 "User ID: ${userDetails.employeeCode}",
-            //                 style: const TextStyle(
-            //                   color: Colors.black,
-            //                   fontSize: 16,
-            //                 ),
-            //               ),
-            //             ],
-            //           ),
-            //         ],
-            //       ),
-            //       Divider(
-            //         thickness: 2,
-            //       ),
-            //       SizedBox(
-            //         height: 10,
-            //       ),
-            //       // Address Section
-            //       _buildDetailRow(
-            //           "Address", HtmlWidget(userDetails.address.toString())),
-            //       const Divider(color: Colors.black12),
-            //       const SizedBox(height: 10),
-
-            //       // Phone Section
-            //       _buildDetailRow("Phone", Text(userDetails.mobile.toString())),
-            //       const Divider(color: Colors.black12),
-            //       const SizedBox(height: 10),
-
-            //       // Email Section
-            //       // _buildDetailRow("Email", Text(userDetails.email.toString())),
-            //       // const Divider(color: Colors.black12),
-            //       // const SizedBox(height: 20),
-
-            //       // Capture Selfie Button
-
-            //       const SizedBox(height: 20),
-
-            //       // Display Captured Selfie
-            //       if (_selfie != null)
-            //         Center(
-            //             child: ClipOval(
-            //           child: SizedBox(
-            //             width: MediaQuery.of(context).size.width *
-            //                 0.5, // Diameter of the CircleAvatar
-            //             height: MediaQuery.of(context).size.height *
-            //                 0.25, // Diameter of the CircleAvatar
-            //             child: FittedBox(
-            //               fit: BoxFit.cover,
-            //               child: Image.file(_selfie!),
-            //             ),
-            //           ),
-            //         )),
-            //       SizedBox(
-            //         height: 20,
-            //       ),
-            //       Center(
-            //         child: GestureDetector(
-            //           onTap: _captureSelfie,
-            //           child: Container(
-            //             padding: const EdgeInsets.symmetric(
-            //                 vertical: 12, horizontal: 24),
-            //             decoration: BoxDecoration(
-            //               color: appthemColor,
-            //               borderRadius: BorderRadius.circular(8),
-            //             ),
-            //             child: Text(
-            //               _selfie != null ? "Capture Again" : 'Capture Selfie',
-            //               style: TextStyle(
-            //                 color: Colors.white,
-            //                 fontSize: 16,
-            //                 fontWeight: FontWeight.bold,
-            //               ),
-            //             ),
-            //           ),
-            //         ),
-            //       ),
-            //       SizedBox(
-            //         height: 20,
-            //       ),
-            //       Container(
-            //           child: Row(
-            //         mainAxisAlignment: MainAxisAlignment.center,
-            //         children: [
-            //           Column(
-            //             children: [
-            //               Row(
-            //                 mainAxisAlignment: MainAxisAlignment.center,
-            //                 children: [
-            //                   Icon(Icons.location_searching, color: Colors.red),
-            //                   SizedBox(width: 8.0),
-            //                   Obx(() => Text(
-            //                         'Lat: ${lat.value}',
-            //                         style: TextStyle(
-            //                             fontSize: 18,
-            //                             fontWeight: FontWeight.bold),
-            //                       )),
-            //                   SizedBox(width: 8.0),
-            //                 ],
-            //               ),
-            //               Row(
-            //                 mainAxisAlignment: MainAxisAlignment.center,
-            //                 children: [
-            //                   Icon(Icons.location_searching, color: Colors.red),
-            //                   SizedBox(width: 8.0),
-            //                   Obx(() => Text(
-            //                         'Lng: ${lng.value}',
-            //                         style: TextStyle(
-            //                             fontSize: 18,
-            //                             fontWeight: FontWeight.bold),
-            //                       )),
-            //                   SizedBox(width: 8.0),
-            //                 ],
-            //               ),
-            //             ],
-            //           ),
-            //           IconButton(
-            //             icon: Icon(Icons.refresh),
-            //             onPressed: () {
-            //               getLocation();
-            //             },
-            //           ),
-            //         ],
-            //       ))
-            //     ],
-            //   ),
-            // ),
-            ));
+            )));
   }
 
   Widget _buildDetailRow(String title, Widget detail) {
@@ -742,38 +492,4 @@ class _AddAttendanceScreenState extends State<AddAttendanceScreen> {
     );
   }
 
-  Widget absentDialog() {
-    String reason = "";
-    return AlertDialog(
-      title: const Text("Absent Reason"),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Text("Please enter the reason for being absent",
-              style: TextStyle(fontSize: 16)),
-          10.heightBox,
-          TextFormField(
-            decoration: const InputDecoration(
-              hintText: "Enter Reason",
-              border: OutlineInputBorder(),
-            ),
-            onChanged: (value) {
-              reason = value;
-            },
-          ),
-          20.heightBox,
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-                minimumSize: const Size(double.infinity, 45),
-                backgroundColor: Colors.red.shade700),
-            onPressed: () {
-              absentAttendance(reason);
-            },
-            child: const Text("Mark Absent",
-                style: TextStyle(color: Colors.white)),
-          ),
-        ],
-      ),
-    );
-  }
 }
